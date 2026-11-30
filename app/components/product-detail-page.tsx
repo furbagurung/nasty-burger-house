@@ -30,6 +30,7 @@ import MenuItemMedia from "./menu-item-media";
 import ButtonWithIcon from "@/components/ui/button-witn-icon";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import BunChoiceSelector from "./bun-choice-selector";
+import { getWeeklyPromotion } from "../lib/promotions/schedule";
 import { useMondayPromotionState } from "./monday-promotion-banner";
 import { useMenuAvailability } from "./use-menu-availability";
 
@@ -131,8 +132,10 @@ export default function ProductDetailPage({ item: catalogueItem }: ProductDetail
   const { soldOutIds, ready: availabilityReady } = useMenuAvailability();
   const soldOutSet = new Set(soldOutIds);
   const fixedCombo = catalogueItem.includedCombo === true;
-  const { offer, loading: promotionLoading } = useMondayPromotionState(undefined, fixedCombo);
-  const item = { ...catalogueItem, soldOut: soldOutSet.has(catalogueItem.id) || (fixedCombo && soldOutSet.has("bbq-beast")) };
+  const promotion = getWeeklyPromotion(catalogueItem.id);
+  const { offer: mondayOffer, wednesdayOffer, loading: promotionLoading, banner } = useMondayPromotionState(undefined, fixedCombo);
+  const offer = promotion?.weekday === "Wed" ? wednesdayOffer : mondayOffer;
+  const item = { ...catalogueItem, image: promotion?.weekday === "Wed" && banner?.day === "Wednesday" && banner.image ? banner.image : catalogueItem.image, soldOut: soldOutSet.has(catalogueItem.id) || Boolean(promotion && soldOutSet.has(promotion.baseItemId)) };
   const category = findMenuPageCategory(item.category);
   const drinkSoldOut = (name: string) => soldOutSet.has(name.toLowerCase().replaceAll(" ", "-"));
   const [quantity, setQuantity] = useState(1);
@@ -323,7 +326,7 @@ export default function ProductDetailPage({ item: catalogueItem }: ProductDetail
   }
 
   function addToCart() {
-    if (fixedCombo && !offer?.purchasable) { setSelectionError("The Monday deal is not currently available."); return; }
+    if (fixedCombo && !offer?.purchasable) { setSelectionError("The weekly deal is not currently available."); return; }
     if (!availabilityReady) {
       setSelectionError("We could not verify stock yet. Please try again shortly.");
       return;
@@ -361,7 +364,7 @@ export default function ProductDetailPage({ item: catalogueItem }: ProductDetail
     const line: CartLine = {
       lineId: crypto.randomUUID(),
       itemId: item.id,
-      ...(fixedCombo ? { promotionId: "monday-bbq-beast" as const } : {}),
+      ...(promotion ? { promotionId: promotion.id } : {}),
       quantity,
       combo: isCombo,
       drink: isCombo ? drink : undefined,
@@ -627,7 +630,7 @@ export default function ProductDetailPage({ item: catalogueItem }: ProductDetail
             )}
 
             {fixedCombo && (promotionLoading || !offer?.purchasable) ? (
-              <p role="status" className="rounded-lg bg-muted p-4 text-sm text-foreground">{promotionLoading ? "Checking availability…" : "Available on Mondays during opening hours."}</p>
+              <p role="status" className="rounded-lg bg-muted p-4 text-sm text-foreground">{promotionLoading ? "Checking availability…" : promotion?.weekday === "Wed" ? "Available on Wednesdays during opening hours." : "Available on Mondays during opening hours."}</p>
             ) : !availabilityReady ? (
               <p role="status" className="rounded-lg bg-muted p-4 text-sm font-medium text-foreground">
                 Checking current availability…

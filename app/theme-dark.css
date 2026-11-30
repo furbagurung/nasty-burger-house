@@ -774,3 +774,14 @@
 .nb-traffic-refresh .admin-traffic-list-card { min-width:0; }
 @media(min-width:1200px) { .admin-modern .nb-traffic-refresh .admin-traffic-metrics { grid-template-columns:repeat(4,minmax(0,1fr)); } }
 @media(max-width:430px) { .nb-traffic-refresh .admin-traffic-line-chart { height:14rem; } }
+
+/* Minimal orders history: scoped to the admin orders workspace and portal sheet. */
+.admin-modern .nb-orders-refresh .admin-history-table-card { border-radius:16px; box-shadow:none; }
+.nb-orders-refresh .admin-history-table td { padding-block:12px; }
+.nb-orders-refresh .admin-history-table td:nth-child(2) { white-space:normal; overflow-wrap:anywhere; }
+.nb-orders-refresh .admin-history-table td:last-child { width:56px; text-align:end; }
+.nb-orders-refresh .admin-history-mobile-bottom { min-width:0; }
+.nb-order-detail[data-side=right] { width:min(100%,28rem); max-width:28rem; font-family:var(--font-inter, sans-serif); box-shadow:none; }
+.nb-order-detail .nb-order-detail-total { color:var(--admin-sidebar-active,#AC3342); background:var(--admin-sidebar-selected,#F8E2E5); }
+.dark .nb-order-detail[data-side=right] { background:var(--nb-dark-surface); color:var(--nb-dark-text-primary); border-color:var(--nb-dark-border); }
+.dark .nb-order-detail .nb-order-detail-total { color:var(--nb-dark-accent); background:var(--nb-dark-hover); }

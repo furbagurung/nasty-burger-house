@@ -4,14 +4,14 @@ import { redirect } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { verifyAdmin } from "@/app/lib/admin-auth";
 import { mondayBbqPromotion } from "@/app/lib/promotions/schedule";
-import { readMondayBbqPromotion } from "@/app/lib/promotions/service";
+import { readMondayStandardCheckoutEligibility } from "@/app/lib/promotions/service";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPromotionsPage() {
   const auth = await verifyAdmin();
   if (!auth.ok) redirect("/admin/login?return=/admin/promotions");
-  const [status, settings] = await Promise.all([readMondayBbqPromotion(), readPromotionSettings()]);
+  const [status, settings] = await Promise.all([readMondayStandardCheckoutEligibility(), readPromotionSettings()]);
   const labels = {
     active: "Scheduled and eligible",
     disabled: "Disabled",
@@ -37,12 +37,12 @@ export default async function AdminPromotionsPage() {
           </div>
           <dl className="grid gap-3 sm:grid-cols-2">
             <div><dt className="text-sm text-muted-foreground">Schedule status</dt><dd>{labels[status.reason]}</dd></div>
-            <div><dt className="text-sm text-muted-foreground">Online checkout</dt><dd>Locked pending payment verification</dd></div>
+            <div><dt className="text-sm text-muted-foreground">Online checkout</dt><dd>{status.purchasable ? "Available" : "Unavailable"}</dd></div>
             <div><dt className="text-sm text-muted-foreground">Trading hours</dt><dd>Follow shop settings</dd></div>
             <div><dt className="text-sm text-muted-foreground">Drip Points</dt><dd>Normal earning rules</dd></div>
           </dl>
           <AdminPromotionControl key={settings?.updatedAt ?? "unconfigured"} initial={settings} />
-          <p className="rounded-md border p-3 text-sm">The offer cannot accept online payments yet. Catalogue, modifiers and payment expiry must be verified before activation.</p>
+          <p className="rounded-md border p-3 text-sm">The offer uses the standard website checkout. New promotional orders are accepted only on Monday during trading hours. Existing Square payment links can be paid later.</p>
         </CardContent>
       </Card>
     </main>

@@ -2,13 +2,16 @@
 
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Search, ShoppingBag } from "lucide-react";
+import { Search, ShoppingBag, ChevronRight, Store, Monitor, ReceiptText, UserRound } from "lucide-react";
 import type {
   RestaurantOrder,
   RestaurantOrderPage,
 } from "@/app/lib/admin-square-order-history";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { AdminMetricCard } from "@/components/admin/shared/admin-metric-card";
+import AdminOfferTip from "@/app/components/admin-offer-tip";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
@@ -56,27 +59,6 @@ function money(amount: number, currency: string) {
   }).format(amount);
 }
 
-function OrderItems({ order }: { order: RestaurantOrder }) {
-  const quantity = order.items.reduce((sum, item) => sum + item.quantity, 0);
-  return (
-    <details className="admin-history-items">
-      <summary>{quantity ? `${quantity} items` : "View items"}</summary>
-      {order.items.length === 0 ? (
-        <p>Item details unavailable.</p>
-      ) : (
-        <ul>
-          {order.items.map((item, i) => (
-            <li key={i}>
-              <span>{item.quantity} × {item.name}</span>
-              <span>{money(item.amount, order.currency)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </details>
-  );
-}
-
 function StatusTag({ order }: { order: RestaurantOrder }) {
   return (
     <Badge
@@ -106,6 +88,11 @@ export default function RestaurantOrderHistory({
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState<AdminPageSize>(DEFAULT_ADMIN_PAGE_SIZE);
   const fetchBusy = useRef(false);
+  const [selected,setSelected]=useState<RestaurantOrder|null>(null);
+  const completed=orders.filter(order=>order.status==="Completed");
+  const currency=completed[0]?.currency ?? "AUD";
+  const singleCurrency=completed.every(order=>order.currency===currency);
+  const loadedTotal=completed.reduce((sum,order)=>sum+order.amount,0);
 
   const visible = useMemo(
     () => filterOrders(orders, search, channel, status),
@@ -160,12 +147,9 @@ export default function RestaurantOrderHistory({
 
 
   return (
-    <main className="admin-main admin-history-main">
+    <main className="admin-main admin-history-main nb-dashboard nb-orders-refresh">
       <section className="admin-history-heading">
-        <div>
-          <h2>Order history</h2>
-          <p>Website and Square/POS transactions.</p>
-        </div>
+        <div className="flex min-w-0 items-center gap-3"><span className="nb-dashboard-heading-icon"><ShoppingBag size={24} aria-hidden="true"/></span><div><h1 className="text-xl font-bold">Orders</h1><p className="flex items-center gap-1">Website and POS history <AdminOfferTip text="Read-only Square history. Search and filters cover loaded orders; Next loads older records."/></p></div></div>
         {customerId && (
           <Button variant="outline" render={<Link href="/admin/orders" />}>
             All orders
@@ -179,13 +163,22 @@ export default function RestaurantOrderHistory({
         </p>
       )}
 
+      <section aria-label="Loaded order summary" className="space-y-2">
+        <p className="flex items-center gap-1 text-sm text-muted-foreground">Loaded orders <AdminOfferTip text="These cards summarize loaded records, not all sales for today. Totals include completed orders only."/></p>
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <AdminMetricCard label="Completed orders" value={completed.length} icon={<ShoppingBag size={20}/>} tone="brand"/>
+          <AdminMetricCard label="Completed total" value={singleCurrency?money(loadedTotal,currency):"Multiple currencies"} icon={<ReceiptText size={20}/>}/>
+          <AdminMetricCard label="Website orders" value={completed.filter(o=>o.channel==="Website").length} icon={<Monitor size={20}/>}/>
+          <AdminMetricCard label="POS orders" value={completed.filter(o=>o.channel==="Square / POS").length} icon={<Store size={20}/>}/>
+        </div>
+      </section>
       <section className="admin-history-toolbar" aria-label="Order history filters">
         <label className="admin-history-search">
           <Search size={16} aria-hidden="true" />
           <span className="sr-only">Search loaded orders</span>
           <Input
             type="search"
-            placeholder="Search orders"
+            placeholder="Search orders, customers, items"
             value={search}
             onChange={(event) => { setSearch(event.target.value); setPageIndex(0); }}
             autoComplete="off"
@@ -237,10 +230,9 @@ export default function RestaurantOrderHistory({
                   <TableHead scope="col">Date</TableHead>
                   <TableHead scope="col">Customer</TableHead>
                   <TableHead scope="col">Channel</TableHead>
-                  <TableHead scope="col">Order</TableHead>
-                  <TableHead scope="col">Items</TableHead>
                   <TableHead scope="col">Total</TableHead>
                   <TableHead scope="col">Status</TableHead>
+                  <TableHead scope="col"><span className="sr-only">Details</span></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -249,10 +241,9 @@ export default function RestaurantOrderHistory({
                     <TableCell>{dateTime(order.closedAt)}</TableCell>
                     <TableCell><strong>{order.customerName}</strong></TableCell>
                     <TableCell>{order.channel}</TableCell>
-                    <TableCell><span className="admin-history-reference" title={order.id}>{order.reference}</span></TableCell>
-                    <TableCell><OrderItems order={order} /></TableCell>
                     <TableCell className="admin-history-total">{money(order.amount, order.currency)}</TableCell>
                     <TableCell><StatusTag order={order} /></TableCell>
+                    <TableCell><Button variant="ghost" size="icon" className="min-h-11 min-w-11" aria-label={`View order ${order.reference}`} onClick={()=>setSelected(order)}><ChevronRight aria-hidden="true"/></Button></TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -270,8 +261,7 @@ export default function RestaurantOrderHistory({
                   <StatusTag order={order} />
                 </div>
                 <div className="admin-history-mobile-bottom">
-                  <span title={order.id}>{order.reference}</span>
-                  <OrderItems order={order} />
+                  <Button variant="outline" className="min-h-11 w-full" onClick={()=>setSelected(order)}>View order <ChevronRight aria-hidden="true"/></Button>
                 </div>
               </Card>
             ))}
@@ -289,6 +279,15 @@ export default function RestaurantOrderHistory({
         onPageSizeChange={(next) => { setPageSize(next); setPageIndex(0); }}
       />
       {error && <p className="admin-history-error" role="alert">{error}</p>}
+      <Sheet open={selected!==null} onOpenChange={open=>{if(!open)setSelected(null)}}>
+        <SheetContent side="right" className="nb-order-detail w-full sm:max-w-md overflow-y-auto motion-reduce:transition-none">
+          {selected && <><SheetHeader className="pr-12"><SheetTitle className="break-all">Order {selected.reference}</SheetTitle><SheetDescription>{dateTime(selected.closedAt)} · Sydney time</SheetDescription><div className="mt-2"><StatusTag order={selected}/></div></SheetHeader><div className="space-y-4 px-4 pb-6">
+            <Card className="p-4 shadow-none"><h3 className="flex items-center gap-2 font-semibold"><UserRound size={16}/> Customer</h3><p>{selected.customerName}</p><p className="text-sm text-muted-foreground">{selected.channel}</p>{selected.customerId && <Link className="underline text-sm" href={`/admin/orders?customer=${encodeURIComponent(selected.customerId)}`} onClick={()=>setSelected(null)}>View customer orders</Link>}</Card>
+            <Card className="p-4 shadow-none"><h3 className="font-semibold">Items ({selected.items.reduce((sum,item)=>sum+item.quantity,0)})</h3>{selected.items.length? <ul className="divide-y divide-border">{selected.items.map((item,i)=><li key={i} className="flex justify-between gap-3 py-3"><span className="min-w-0 break-words">{item.quantity} × {item.name}</span><span className="shrink-0 tabular-nums">{money(item.amount,selected.currency)}</span></li>)}</ul>:<p className="text-muted-foreground">Item details unavailable.</p>}<div className="nb-order-detail-total flex justify-between gap-2 rounded-lg p-3 font-semibold"><span>Order total</span><span>{money(selected.amount,selected.currency)}</span></div></Card>
+            <Card className="p-4 shadow-none"><h3 className="font-semibold">Square order ID</h3><p className="break-all text-sm text-muted-foreground">{selected.id}</p></Card>
+          </div></>}
+        </SheetContent>
+      </Sheet>
       <p className="admin-history-footnote">
         Read-only Square history. Guest sales may not identify the buyer.
         Search and filters cover loaded orders; Next loads older records.

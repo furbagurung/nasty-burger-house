@@ -1,4 +1,5 @@
 "use client";
+import { getWeeklyPromotion } from "../lib/promotions/schedule";
 
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -197,7 +198,7 @@ function normaliseCart(value: unknown): CartLine[] {
         lineId: line.lineId,
         itemId: line.itemId,
         quantity: Math.max(1, Math.floor(line.quantity)),
-        ...(line.promotionId === "monday-bbq-beast" ? { promotionId: line.promotionId } : {}),
+        ...(getWeeklyPromotion(line.itemId) ?? getWeeklyPromotion(line.promotionId) ? { promotionId: (getWeeklyPromotion(line.itemId) ?? getWeeklyPromotion(line.promotionId))!.id } : {}),
         combo: Boolean(line.combo),
         drink: typeof line.drink === "string" ? line.drink : undefined,
         modifiers,
@@ -1604,7 +1605,7 @@ export default function OrderExperience({
                     return (
                       <article className="cart-line" key={line.lineId}>
                         <div className="cart-line__main">
-                          <h3>{line.promotionId ? "Monday BBQ Beast Combo" : item.name}</h3>
+                          <h3>{getWeeklyPromotion(line.promotionId)?.name ?? item.name}</h3>
                           {details.map((detail) => (
                             <p key={detail}>{detail}</p>
                           ))}

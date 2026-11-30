@@ -22,6 +22,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - name: Generate Next.js route types
+        run: npx next typegen
       - run: npx tsc --noEmit
       - run: npx eslint app/lib/promotions app/lib/order.ts app/lib/order-dispatch.ts app/api/promotions app/api/orders 'app/admin/(workspace)/promotions'
       - name: Run promotion tests

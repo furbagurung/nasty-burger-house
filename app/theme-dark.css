@@ -600,5 +600,54 @@
   background: var(--nb-promo-button);
   color: var(--nb-promo-ink);
 }
-.nb-promo-banner .nb-promo-description { color: var(--nb-promo-copy); }
 .dark .nb-promo-banner { color: var(--nb-promo-ink); }
+
+/* Campaign display lettering, based on existing hero metallic accent treatments.
+   Lightened gradient stops maintain legibility on the dark campaign plate. */
+.nb-promo-banner {
+  container-type: inline-size;
+  --nb-promo-title-red-top: #ff8594;
+  --nb-promo-title-red-mid: #ec667c;
+  --nb-promo-title-red-bottom: #df657a;
+  --nb-promo-title-gold-top: #fff0a6;
+  --nb-promo-title-gold-mid: #f7cf54;
+  --nb-promo-title-gold-bottom: #cfa447;
+  --nb-promo-title-edge: rgb(255 255 255 / 30%);
+}
+.nb-promo-banner .nb-promo-title {
+  display: block;
+  width: 100%;
+  font-family: var(--font-bowlby-one-sc), Impact, "Arial Narrow", sans-serif;
+  font-weight: 400;
+  font-size: clamp(1.05rem, 5.7cqi, 3.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+}
+.nb-promo-title-red, .nb-promo-title-gold {
+  display: block;
+  color: var(--nb-promo-title-red-top);
+}
+.nb-promo-title-gold { color: var(--nb-promo-title-gold-mid); }
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .nb-promo-title-red, .nb-promo-title-gold {
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 0.018em var(--nb-promo-title-edge);
+  }
+  .nb-promo-title-red {
+    background-image: linear-gradient(180deg, var(--nb-promo-title-red-top), var(--nb-promo-title-red-mid) 38%, var(--nb-promo-title-red-bottom));
+  }
+  .nb-promo-title-gold {
+    background-image: linear-gradient(180deg, var(--nb-promo-title-gold-top), var(--nb-promo-title-gold-mid) 38%, var(--nb-promo-title-gold-bottom));
+  }
+}
+@media (forced-colors: active) {
+  .nb-promo-title-red, .nb-promo-title-gold {
+    background: none;
+    color: LinkText;
+    -webkit-text-fill-color: currentColor;
+    -webkit-text-stroke: 0;
+  }
+}

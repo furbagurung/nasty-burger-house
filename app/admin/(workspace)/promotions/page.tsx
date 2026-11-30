@@ -1,3 +1,5 @@
+import AdminPromotionControl from "@/app/components/admin-promotion-control";
+import { readPromotionSettings } from "@/app/lib/promotions/settings";
 import { redirect } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { verifyAdmin } from "@/app/lib/admin-auth";
@@ -9,7 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminPromotionsPage() {
   const auth = await verifyAdmin();
   if (!auth.ok) redirect("/admin/login?return=/admin/promotions");
-  const status = await readMondayBbqPromotion();
+  const [status, settings] = await Promise.all([readMondayBbqPromotion(), readPromotionSettings()]);
   const labels = {
     active: "Scheduled and eligible",
     disabled: "Disabled",
@@ -39,6 +41,7 @@ export default async function AdminPromotionsPage() {
             <div><dt className="text-sm text-muted-foreground">Trading hours</dt><dd>Follow shop settings</dd></div>
             <div><dt className="text-sm text-muted-foreground">Drip Points</dt><dd>Normal earning rules</dd></div>
           </dl>
+          <AdminPromotionControl key={settings?.updatedAt ?? "unconfigured"} initial={settings} />
           <p className="rounded-md border p-3 text-sm">The offer cannot accept online payments yet. Catalogue, modifiers and payment expiry must be verified before activation.</p>
         </CardContent>
       </Card>

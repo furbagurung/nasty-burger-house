@@ -4,6 +4,7 @@ import type { createOrderDispatchPayload } from "../order-dispatch";
 import { getSquareConfig, squareRequest } from "./api";
 import { buildMondaySquareLine } from "../promotions/checkout-line";
 import { readMondayOnlineEligibility } from "../promotions/service";
+import { mondayCheckoutRejection } from "../promotions/schedule";
 
 type OrderPayload = ReturnType<typeof createOrderDispatchPayload>;
 
@@ -79,10 +80,10 @@ export async function createSquareCheckout(
   }
 
   const hasPromotion = payload.lines.some(line => line.promotionId !== undefined);
-  // Hosted links currently have no enforced Monday expiry. Never create one for a promotion.
-  if (hasPromotion) throw new Error("Monday promotion payment activation is locked.");
+  // Recheck immediately before creating a new payment link. Existing links may be paid later.
   const eligibility = hasPromotion ? await readMondayOnlineEligibility() : null;
   const mapping = eligibility?.mapping ?? null;
+  if (hasPromotion && (!eligibility || mondayCheckoutRejection(eligibility, Boolean(mapping)))) throw new Error("Monday promotion is no longer eligible.");
   const redirectUrl = checkoutRedirectUrl(payload.orderId, requestOrigin);
   const supportEmail = process.env.SQUARE_MERCHANT_SUPPORT_EMAIL?.trim();
 
@@ -98,6 +99,7 @@ export async function createSquareCheckout(
           reference_id: payload.orderId.slice(0, 40),
           metadata: {
             nbh_customer_id: customer.id,
+            ...(hasPromotion ? { nbh_promotion: "monday-bbq-beast" } : {}),
             nbh_loyalty_id: loyaltyAccountId,
             ...(verifiedAccountUserId ? { nbh_user_id: verifiedAccountUserId } : {}),
             ...(rewardTierId ? { nbh_reward_tier_id: rewardTierId, nbh_reward_checkout: "yes" } : {}),

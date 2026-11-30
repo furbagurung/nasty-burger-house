@@ -28,7 +28,6 @@ import { type ServiceStatus } from "../lib/service";
 import { useServiceStatus } from "./use-service-status";
 import { useMenuAvailability } from "./use-menu-availability";
 import { mergeIdenticalCartLines } from "../lib/cart-lines";
-import { clearCheckoutRequestId, getCheckoutRequestId, type CheckoutAttempt } from "../lib/checkout-attempt";
 import MobileBottomNav from "./mobile-bottom-nav";
 import MobileAccountAvatar from "./mobile-account-avatar";
 import HomepageTestimonials from "./homepage-testimonials";
@@ -43,12 +42,6 @@ import BunChoiceSelector from "./bun-choice-selector";
 type OrderExperienceProps = {
   items: MenuItem[];
   initialServiceStatus: ServiceStatus;
-};
-
-type CheckoutResult = {
-  orderId: string;
-  subtotal: number;
-  message: string;
 };
 
 type PopularPicksResponse = {
@@ -269,16 +262,6 @@ export default function OrderExperience({
   const [cartHydrated, setCartHydrated] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isOrderTypeOpen, setIsOrderTypeOpen] = useState(false);
-  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
-  const [checkoutState, setCheckoutState] = useState<
-    "idle" | "submitting" | "success" | "error"
-  >("idle");
-  const [checkoutErrors, setCheckoutErrors] = useState<string[]>([]);
-  const [checkoutResult, setCheckoutResult] = useState<CheckoutResult | null>(
-    null,
-  );
-  const checkoutAttemptRef = useRef<CheckoutAttempt | null>(null);
-  const checkoutSubmittingRef = useRef(false);
   const [isLoyaltyOpen, setIsLoyaltyOpen] = useState(false);
   const [loyaltyComplete, setLoyaltyComplete] = useState(false);
   const [isMonthlyOpen, setIsMonthlyOpen] = useState(false);
@@ -473,7 +456,7 @@ export default function OrderExperience({
       Boolean(selectedItem) ||
       isCartOpen ||
       isOrderTypeOpen ||
-      isCheckoutOpen ||
+
       isLoyaltyOpen ||
       isMonthlyOpen;
     document.body.style.overflow = overlayOpen ? "hidden" : "";
@@ -484,7 +467,7 @@ export default function OrderExperience({
       setEditingLineId(null);
       setIsCartOpen(false);
       setIsOrderTypeOpen(false);
-      setIsCheckoutOpen(false);
+
       setIsLoyaltyOpen(false);
       setIsMonthlyOpen(false);
     }
@@ -497,7 +480,7 @@ export default function OrderExperience({
   }, [
     isCartOpen,
     isOrderTypeOpen,
-    isCheckoutOpen,
+
     isLoyaltyOpen,
     isMonthlyOpen,
     selectedItem,
@@ -521,7 +504,7 @@ export default function OrderExperience({
     resetProductForm();
     setIsOrderTypeOpen(false);
     setIsLoyaltyOpen(false);
-    setIsCheckoutOpen(false);
+
     router.push(`/product/${item.id}`);
   }
 
@@ -765,7 +748,7 @@ export default function OrderExperience({
     setSelectedItem(null);
     setEditingLineId(null);
     setIsCartOpen(false);
-    setIsCheckoutOpen(false);
+
     setIsMonthlyOpen(false);
     setIsLoyaltyOpen(true);
   }
@@ -773,7 +756,7 @@ export default function OrderExperience({
   function openCart() {
     setIsOrderTypeOpen(false);
     setIsLoyaltyOpen(false);
-    setIsCheckoutOpen(false);
+
     setIsMonthlyOpen(false);
     setSelectedItem(null);
     setEditingLineId(null);
@@ -784,107 +767,17 @@ export default function OrderExperience({
     setSelectedItem(null);
     setEditingLineId(null);
     setIsCartOpen(false);
-    setIsCheckoutOpen(false);
+
     setIsLoyaltyOpen(false);
     setIsMonthlyOpen(false);
     setIsOrderTypeOpen(true);
   }
 
   function openCheckout() {
-    if (cart.length === 0) return;
-    setCheckoutState("idle");
-    setCheckoutErrors([]);
-    setCheckoutResult(null);
+    if (!cartHydrated || cart.length === 0 || !serviceStatus.acceptingOrders) return;
+    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
     setIsCartOpen(false);
-    setIsCheckoutOpen(true);
-  }
-
-  async function submitOrder(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (checkoutSubmittingRef.current || checkoutState === "submitting" || cart.length === 0) return;
-
-    const form = event.currentTarget;
-    const data = new FormData(form);
-    const customer = {
-      name: String(data.get("name") ?? ""),
-      email: String(data.get("email") ?? ""),
-      phone: String(data.get("phone") ?? ""),
-    };
-    const notes = String(data.get("notes") ?? "");
-    const signature = JSON.stringify({ customer, notes, cart, subtotal: cartSubtotal });
-    checkoutSubmittingRef.current = true;
-    setCheckoutState("submitting");
-    setCheckoutErrors([]);
-
-    try {
-      checkoutAttemptRef.current = getCheckoutRequestId(signature, checkoutAttemptRef.current);
-      const response = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          requestId: checkoutAttemptRef.current.requestId,
-          customer,
-          notes,
-          pickupMethod: "asap",
-          cart,
-          clientSubtotal: cartSubtotal,
-        }),
-      });
-      const result = (await response.json()) as {
-        ok?: boolean;
-        errors?: string[];
-        orderId?: string;
-        squareOrderId?: string;
-        subtotal?: number;
-        checkoutUrl?: string;
-        message?: string;
-      };
-
-      if (
-        !response.ok ||
-        !result.ok ||
-        !result.orderId ||
-        typeof result.subtotal !== "number"
-      ) {
-        setCheckoutErrors(
-          result.errors?.length
-            ? result.errors
-            : ["The order could not be submitted. Please try again."],
-        );
-        setCheckoutState("error");
-        return;
-      }
-      if (result.checkoutUrl) {
-        if (result.orderId && result.squareOrderId) {
-          window.sessionStorage.setItem(
-            "nasty-square-pending-order",
-            JSON.stringify({
-              orderId: result.orderId,
-              squareOrderId: result.squareOrderId,
-            }),
-          );
-        }
-
-        clearCheckoutRequestId();
-        window.location.assign(result.checkoutUrl);
-        return;
-      }
-      setCheckoutResult({
-        orderId: result.orderId,
-        subtotal: result.subtotal,
-        message: result.message ?? "Pickup order submitted successfully.",
-      });
-      setCart([]);
-      setCheckoutState("success");
-      setAnnouncement(`Pickup order ${result.orderId} submitted successfully.`);
-    } catch {
-      setCheckoutErrors([
-        "We could not reach the order service. Check your connection and try again.",
-      ]);
-      setCheckoutState("error");
-    } finally {
-      checkoutSubmittingRef.current = false;
-    }
+    router.push("/checkout");
   }
 
   function drinkSoldOut(name: string) {
@@ -1255,7 +1148,7 @@ export default function OrderExperience({
             ? "cart"
             : isLoyaltyOpen
               ? "profile"
-              : isOrderTypeOpen || Boolean(selectedItem) || isCheckoutOpen
+              : isOrderTypeOpen || Boolean(selectedItem)
                 ? "order"
                 : "home"
         }
@@ -1798,267 +1691,6 @@ export default function OrderExperience({
         )}
 
       </AnimatePresence>
-
-      {isCheckoutOpen && (
-        <div className="modal-backdrop checkout-backdrop" role="presentation">
-          <section
-            className="checkout-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="checkout-title"
-          >
-            <button
-              className="close-button"
-              type="button"
-              onClick={() => setIsCheckoutOpen(false)}
-              aria-label="Close checkout"
-            >
-              ×
-            </button>
-
-            {checkoutState === "success" && checkoutResult ? (
-              <div className="checkout-success">
-                <span className="checkout-success__mark" aria-hidden="true">
-                  ✓
-                </span>
-                <p className="eyebrow">Pickup order received</p>
-                <h2 id="checkout-title">Your order is in.</h2>
-                <p className="checkout-reference">{checkoutResult.orderId}</p>
-                <p>
-                  Your pickup order for {formatPrice(checkoutResult.subtotal)}{" "}
-                  has been sent to Nasty Burger House.
-                </p>
-                <div className="demo-warning">
-                  <strong>Pay when you collect.</strong>
-                  <p>
-                    No online payment has been taken. Keep your order number and
-                    present it when collecting your food.
-                  </p>
-                </div>
-                <ButtonWithIcon
-                  href="/menu/burgers"
-                  tone="red"
-                  fullWidth
-                  onClick={() => setIsCheckoutOpen(false)}
-                >
-                  Return to menu
-                </ButtonWithIcon>
-              </div>
-            ) : (
-              <form className="checkout-form" onSubmit={submitOrder}>
-                <div className="checkout-heading">
-                  <Image
-                    className="brand-logo brand-logo--checkout"
-                    src="/logo.webp"
-                    alt="Nasty Burger House"
-                    width={256}
-                    height={256}
-                  />
-                  <div>
-                    <p className="eyebrow">ASAP pickup · Pay at pickup</p>
-                    <h2 id="checkout-title">Checkout</h2>
-                    <p>
-                      Review your pickup order and add the contact details the
-                      team will use to identify it.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="checkout-layout">
-                  <div className="checkout-fields">
-                    <section
-                      className="checkout-section"
-                      aria-labelledby="pickup-heading"
-                    >
-                      <div className="checkout-section__heading">
-                        <span>1</span>
-                        <div>
-                          <h3 id="pickup-heading">Pickup</h3>
-                          <p>
-                            ASAP · Estimated preparation{" "}
-                            {serviceStatus.prepTimeLabel}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="checkout-location-card">
-                        <strong>{serviceStatus.locationName}</strong>
-                        <span>
-                          {serviceStatus.address} · Fixed pickup location
-                        </span>
-                      </div>
-                    </section>
-
-                    <section
-                      className="checkout-section"
-                      aria-labelledby="contact-heading"
-                    >
-                      <div className="checkout-section__heading">
-                        <span>2</span>
-                        <div>
-                          <h3 id="contact-heading">Contact details</h3>
-                          <p>Used to identify your pickup order.</p>
-                        </div>
-                      </div>
-                      <div className="checkout-inputs">
-                        <label>
-                          Pickup name
-                          <input
-                            name="name"
-                            type="text"
-                            autoComplete="name"
-                            minLength={2}
-                            maxLength={80}
-                            required
-                          />
-                        </label>
-                        <label>
-                          Email address
-                          <input
-                            name="email"
-                            type="email"
-                            autoComplete="email"
-                            maxLength={160}
-                            required
-                          />
-                        </label>
-                        <label>
-                          Mobile number
-                          <input
-                            name="phone"
-                            type="tel"
-                            autoComplete="tel"
-                            minLength={8}
-                            maxLength={24}
-                            placeholder="04xx xxx xxx"
-                            required
-                          />
-                        </label>
-                        <label>
-                          Order notes <span>Optional</span>
-                          <textarea
-                            name="notes"
-                            rows={3}
-                            maxLength={300}
-                            placeholder="Pickup or preparation notes"
-                          />
-                        </label>
-                      </div>
-                    </section>
-
-                    <section
-                      className="checkout-section"
-                      aria-labelledby="payment-heading"
-                    >
-                      <div className="checkout-section__heading">
-                        <span>3</span>
-                        <div>
-                          <h3 id="payment-heading">Payment at pickup</h3>
-                          <p>
-                            Online payment will be added after Square is
-                            connected.
-                          </p>
-                        </div>
-                      </div>
-                      <div className="payment-placeholder">
-                        <div>
-                          <strong>Pay when you collect</strong>
-                          <span>
-                            No card or wallet details are required online.
-                          </span>
-                        </div>
-                        <div
-                          className="wallet-labels"
-                          aria-label="Future payment provider"
-                        >
-                          <span>Square coming later</span>
-                        </div>
-                      </div>
-                    </section>
-                  </div>
-
-                  <aside
-                    className="checkout-review"
-                    aria-labelledby="review-heading"
-                  >
-                    <div className="checkout-review__heading">
-                      <h3 id="review-heading">Order review</h3>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsCheckoutOpen(false);
-                          setIsCartOpen(true);
-                        }}
-                      >
-                        Edit order
-                      </button>
-                    </div>
-                    <div className="checkout-review__lines">
-                      {cart.map((line) => {
-                        const item = items.find(
-                          (entry) => entry.id === line.itemId,
-                        );
-                        if (!item) return null;
-                        return (
-                          <div key={line.lineId}>
-                            <span>
-                              {line.quantity}× {item.name}
-                            </span>
-                            <strong>
-                              {formatPrice(
-                                calculateLineUnitPrice(line, item) *
-                                  line.quantity,
-                              )}
-                            </strong>
-                          </div>
-                        );
-                      })}
-                    </div>
-                    <div className="checkout-review__total">
-                      <span>Subtotal</span>
-                      <strong>{formatPrice(cartSubtotal)}</strong>
-                    </div>
-                    <p className="allergen-note">
-                      Tell the kitchen team about allergies before ordering.
-                      Gluten-free and cross-contamination information is
-                      awaiting client verification.
-                    </p>
-
-                    {checkoutErrors.length > 0 && (
-                      <div className="checkout-errors" role="alert">
-                        <strong>Please check your order:</strong>
-                        <ul>
-                          {checkoutErrors.map((error) => (
-                            <li key={error}>{error}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-
-                    <ButtonWithIcon
-                      tone="red"
-                      fullWidth
-                      type="submit"
-                      disabled={
-                        checkoutState === "submitting" ||
-                        !serviceStatus.acceptingOrders
-                      }
-                    >
-                      {!serviceStatus.acceptingOrders
-                        ? "Ordering unavailable"
-                        : checkoutState === "submitting"
-                          ? "Sending order…"
-                          : "Place pickup order"}
-                    </ButtonWithIcon>
-                    <small>
-                      No online payment is required. You&apos;ll pay at pickup.
-                    </small>
-                  </aside>
-                </div>
-              </form>
-            )}
-          </section>
-        </div>
-      )}
 
       {isLoyaltyOpen && (
         <div className="modal-backdrop" role="presentation">

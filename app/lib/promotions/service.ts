@@ -74,9 +74,8 @@ export async function readMondayBbqPromotion() {
 }
 
 export async function readPublicMondayBbqPromotion() {
-  const availability = await readMondayBbqPromotion();
-  if (!availability.visible) return null;
   const online = await readMondayStandardCheckoutEligibility();
+  if (!online.visible) return null;
   return {
     id: mondayBbqPromotion.id,
     name: mondayBbqPromotion.name,

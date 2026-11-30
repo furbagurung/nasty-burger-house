@@ -43,6 +43,7 @@ export function findSoldOutOrderItems(
   const blocked = new Set<string>();
   for (const line of lines) {
     if (soldOutIds.has(line.itemId)) blocked.add(line.itemId);
+    if (line.itemId === "monday-bbq-beast" && soldOutIds.has("bbq-beast")) blocked.add(line.itemId);
     if (line.combo && line.drink) {
       const drinkId = line.drink.toLowerCase().replaceAll(" ", "-");
       if (soldOutIds.has(drinkId)) blocked.add(drinkId);

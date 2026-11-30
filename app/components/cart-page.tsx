@@ -43,6 +43,7 @@ function normaliseCart(value: unknown): CartLine[] {
       {
         lineId: line.lineId,
         itemId: line.itemId,
+        ...(line.promotionId === "monday-bbq-beast" || line.itemId === "monday-bbq-beast" ? { promotionId: "monday-bbq-beast" as const } : {}),
         quantity: Math.max(1, Math.min(20, Math.floor(line.quantity))),
         combo: Boolean(line.combo),
         drink: typeof line.drink === "string" ? line.drink : undefined,

@@ -33,7 +33,7 @@ export default function MenuCategoryPage({
   const { offer, loading, failed } = useMondayPromotionState(initialMondayOffer);
   const isMondayDeal = category.id === "monday-deal";
   const hasOffer = Boolean(offer);
-  const navigation = hasOffer ? [mondayDealCategory, ...menuNavigationCategories] : menuNavigationCategories;
+  const navigation = (hasOffer || isMondayDeal) ? [mondayDealCategory, ...menuNavigationCategories] : menuNavigationCategories;
 
   useLayoutEffect(() => {
     const rail = categoryRailRef.current;
@@ -128,8 +128,7 @@ export default function MenuCategoryPage({
             <h1 id="catalogue-title">{category.label}</h1>
           </div>
 
-          <MondayPromotionCard offer={offer} configure={isMondayDeal} />
-          {isMondayDeal && loading && <div role="status" aria-busy="true" className="nb-theme-surface rounded-lg border p-6"><p className="nb-theme-text-primary">Loading Monday deal…</p></div>}
+          {!isMondayDeal && <MondayPromotionCard offer={offer} />}
           {isMondayDeal && !loading && !offer && <div className="nb-theme-surface rounded-lg border p-4"><p className="nb-theme-text-primary">{failed ? "Could not load the Monday deal. Please refresh to try again." : "The Monday deal is currently unavailable."}</p>{!failed && <Link href="/menu/burgers" className="mt-3 inline-block underline">Browse the regular menu</Link>}</div>}
           <div className="catalogue-product-grid catalogue-product-grid--browse">
             {items.map((item) => (
@@ -146,7 +145,7 @@ export default function MenuCategoryPage({
                   />
                 </div>
                 <h2>{item.name}</h2>
-                {soldOutSet.has(item.id) && <span className="inline-flex w-fit rounded-full bg-destructive/10 px-2 py-1 text-xs font-semibold text-destructive" aria-label={`${item.name} is sold out`}>Sold out</span>}
+                {(soldOutSet.has(item.id) || (item.includedCombo && soldOutSet.has("bbq-beast"))) && <span className="inline-flex w-fit rounded-full bg-destructive/10 px-2 py-1 text-xs font-semibold text-destructive" aria-label={`${item.name} is sold out`}>Sold out</span>}
               </Link>
             ))}
           </div>

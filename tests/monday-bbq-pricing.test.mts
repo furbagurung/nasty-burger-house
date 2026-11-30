@@ -80,3 +80,14 @@ test("paid, hidden, sold-out or duplicate beverage mappings fail closed", () => 
   duplicate.modifier_list_data!.modifiers!.push({ ...duplicate.modifier_list_data!.modifiers![0], id: "duplicate" });
   assert.equal(resolveMondayDrinkModifiers(catalogueItem, [duplicate], "location", drinks), null);
 });
+
+test("native Monday product always has promotional identity, fixed price and required drink", () => {
+  const native = { ...line, itemId: "monday-bbq-beast", promotionId: undefined };
+  assert.equal(calculateCartSubtotal([native]), 18.99);
+  const result = validate([native], 18.99);
+  assert.equal(result.ok, true);
+  if (result.ok) assert.equal(result.order.cart[0].promotionId, "monday-bbq-beast");
+  assert.equal(validate([{ ...native, combo: false, drink: undefined }], 18.99).ok, false);
+  assert.equal(validate([{ ...native, drink: "Invalid" }], 18.99).ok, false);
+  assert.equal(validate([native], 1).ok, false);
+});

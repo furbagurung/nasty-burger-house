@@ -1,4 +1,5 @@
 export type MenuCategoryId =
+  | "monday-deal"
   | "featured"
   | "burgers"
   | "loaded-sides"
@@ -37,6 +38,7 @@ export type MenuItem = {
   /** Server-resolved live availability. Defaults to available when absent. */
   soldOut?: boolean;
   canUpgrade?: boolean;
+  includedCombo?: boolean;
   isKidsItem?: boolean;
   dietaryTags?: DietaryTag[];
   modifierIds?: string[];
@@ -92,6 +94,7 @@ const sauceAddOns = [...sauceModifierIds];
 const burgerModifierIds = ["beef-patty", "cheese", ...sauceAddOns];
 
 export const menuItems: MenuItem[] = [
+  { id: "monday-bbq-beast", name: "Monday BBQ Beast Combo", category: "monday-deal", description: "BBQ Beast burger, Nasty Fries and your choice of standard drink. Mondays only.", price: 18.99, priceConfirmed: true, image: "/images/monday-bbq-beast-combo.webp", includedCombo: true },
   {
     id: "og-nasty",
     name: "The OG Nasty",

@@ -89,10 +89,10 @@ export const menuNavigationCategories = menuNavigationIds.flatMap((id) => {
 });
 
 export function findMenuPageCategory(value: string) {
-  return menuPageCategories.find((category) => category.id === value);
+  return value === "monday-deal" ? mondayDealCategory : menuPageCategories.find((category) => category.id === value);
 }
 
-// Campaign category is deliberately separate from the permanent product catalogue.
+// Scheduled category; navigation visibility is controlled by live eligibility.
 export const mondayDealCategory = {
   id: "monday-deal", label: "Monday Deal", shortLabel: "M",
   image: "/images/monday-bbq-beast-combo.webp",

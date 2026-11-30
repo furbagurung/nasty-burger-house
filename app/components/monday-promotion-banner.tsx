@@ -15,11 +15,12 @@ type Offer = { id: string; name: string; priceCents: number; purchasable: boolea
 
 export type MondayOffer = Offer;
 
-export function useMondayPromotionState(initialOffer?: Offer | null) {
+export function useMondayPromotionState(initialOffer?: Offer | null, enabled = true) {
   const [offer, setOffer] = useState<Offer | null>(initialOffer ?? null);
   const [loading, setLoading] = useState(initialOffer === undefined);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
+    if (!enabled) return;
     let stopped = false;
     let controller: AbortController | undefined;
     async function refresh() {
@@ -40,7 +41,7 @@ export function useMondayPromotionState(initialOffer?: Offer | null) {
     const interval = window.setInterval(refresh, 60000);
     window.addEventListener("focus", refresh);
     return () => { stopped = true; controller?.abort(); window.clearInterval(interval); window.removeEventListener("focus", refresh); };
-  }, []);
+  }, [enabled]);
   return { offer, loading, failed };
 }
 

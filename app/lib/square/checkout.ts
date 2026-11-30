@@ -82,7 +82,7 @@ export async function createSquareCheckout(
   // Hosted links currently have no enforced Monday expiry. Never create one for a promotion.
   if (hasPromotion) throw new Error("Monday promotion payment activation is locked.");
   const eligibility = hasPromotion ? await readMondayOnlineEligibility() : null;
-  const mapping = eligibility && "mapping" in eligibility ? eligibility.mapping : null;
+  const mapping = eligibility?.mapping ?? null;
   const redirectUrl = checkoutRedirectUrl(payload.orderId, requestOrigin);
   const supportEmail = process.env.SQUARE_MERCHANT_SUPPORT_EMAIL?.trim();
 

@@ -649,3 +649,69 @@
     font-size: clamp(1rem, 5.3cqi, 1.5rem);
   }
 }
+
+/* Promotions workspace — scoped to this page, with shared admin/theme tokens. */
+.admin-modern .nb-promotions-admin {
+  --promo-admin-accent: var(--admin-sidebar-active, #ac3342);
+  --promo-admin-accent-soft: var(--admin-sidebar-selected, #f8e2e5);
+  --promo-admin-on-accent: #fff;
+  --promo-admin-success: #24613c;
+  --promo-admin-success-bg: #e8f1e7;
+  max-width: 1440px; width: 100%; margin-inline: auto; min-width: 0;
+  padding-block: 20px 32px;
+}
+.dark .admin-modern .nb-promotions-admin {
+  --promo-admin-accent: var(--nb-dark-accent);
+  --promo-admin-accent-soft: var(--nb-dark-raised);
+  --promo-admin-on-accent: var(--nb-dark-accent-ink);
+  --promo-admin-success: var(--nb-dark-success);
+  --promo-admin-success-bg: var(--nb-dark-raised);
+}
+.nb-promotions-header { position: relative; isolation:isolate; overflow:hidden; padding-block:12px; min-height:84px; }
+.admin-modern .nb-promotions-header h1 { font-size:var(--admin-type-display); font-weight:800; line-height:1.2; margin:0 0 4px; }
+.nb-promotions-heading-icon { display:grid; place-items:center; width:56px; height:56px; flex:none; border-radius:16px; background:var(--promo-admin-accent); color:var(--promo-admin-on-accent); }
+.nb-promotions-decoration { display:none; position:absolute; inset-inline-end:4%; bottom:-20px; z-index:-1; color:var(--promo-admin-accent); opacity:.16; gap:12px; transform:rotate(-10deg); pointer-events:none; }
+.nb-promotions-decoration svg { width:94px; height:94px; stroke-width:1.4; }
+.nb-promotions-overview { display:grid; gap:16px; grid-template-columns:minmax(0,1fr); }
+.admin-modern .nb-promotions-card { background:var(--card); color:var(--card-foreground); border:1px solid var(--border); border-radius:16px; box-shadow:none; padding-block:20px; min-width:0; }
+.dark .admin-modern .nb-promotions-card { background:var(--nb-dark-surface); color:var(--nb-dark-text-primary); border-color:var(--nb-dark-border); }
+.nb-promotions-summary { display:grid; grid-template-columns:minmax(0,1fr); gap:18px; align-items:center; }
+.nb-promotions-thumbnail { position:relative; min-height:140px; border-radius:12px; overflow:hidden; }
+.nb-promotions-price { display:inline-flex; align-items:center; gap:6px; padding:8px 11px; border-radius:10px; background:var(--promo-admin-accent-soft); color:var(--promo-admin-accent); font-size:var(--admin-type-body); font-weight:700; white-space:nowrap; }
+.nb-promotions-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.nb-promotions-stats > div { min-width:0; display:flex; align-items:center; gap:9px; padding:10px; border:1px solid var(--border); border-radius:10px; background:var(--background); }
+.nb-promotions-stats svg { flex-shrink:0; color:var(--muted-foreground); }
+.nb-promotions-stats dt { color:var(--muted-foreground); font-size:var(--admin-type-caption); }
+.nb-promotions-stats dd { font-weight:600; font-size:var(--admin-type-body); margin:3px 0 0; overflow-wrap:anywhere; }
+.nb-promotions-preference { display:flex; height:100%; flex-direction:column; gap:14px; justify-content:center; }
+.nb-promotions-section-icon { display:grid; flex:none; width:42px; height:42px; place-items:center; background:var(--promo-admin-accent-soft); color:var(--promo-admin-accent); border-radius:12px; }
+.nb-promotions-state { display:flex; gap:8px; align-items:center; justify-content:center; width:fit-content; max-width:100%; padding:9px 12px; border-radius:9px; font-weight:600; background:var(--muted); color:var(--foreground); }
+.nb-promotions-state[data-enabled=true] { background:var(--promo-admin-success-bg); color:var(--promo-admin-success); }
+.nb-promotions-days { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.admin-modern .nb-promotions-day { width:100%; min-height:44px; display:flex; flex-wrap:wrap; gap:6px; white-space:normal; border-radius:10px; background:var(--muted); color:var(--foreground); border-color:transparent; }
+.nb-promotions-day span { display:inline-flex; gap:3px; align-items:center; font-size:var(--admin-type-caption); }
+.admin-modern .nb-promotions-day[aria-pressed=true], .admin-modern .nb-promotions-primary { background:var(--promo-admin-accent); color:var(--promo-admin-on-accent); border-color:var(--promo-admin-accent); }
+.admin-modern .nb-promotions-day:not([aria-pressed=true]):hover { border-color:var(--promo-admin-accent); }
+.admin-modern .nb-promotions-primary:hover:not(:disabled) { opacity:.9; }
+.nb-promotions-editor { display:grid; grid-template-columns:minmax(0,1fr); gap:20px; padding:16px; border:1px solid var(--border); border-radius:14px; }
+.nb-promotions-field { display:grid; grid-template-columns:minmax(0,1fr); align-items:center; gap:8px; min-width:0; font-size:var(--admin-type-body); }
+.nb-promotions-field > span { display:flex; align-items:center; gap:9px; font-weight:600; }
+.nb-promotions-field > span svg { flex:none; color:var(--muted-foreground); }
+.nb-promotions-field [data-slot=input]:not([type=file]) { min-height:42px; width:100%; font-size:var(--admin-type-body); }
+.nb-promotions-upload { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:8px; border:1px solid var(--border); border-radius:10px; min-width:0; }
+.nb-promotions-upload-thumb { position:relative; display:grid; place-items:center; width:42px; height:42px; flex:none; background:var(--muted); border-radius:7px; overflow:hidden; }
+.nb-promotions-preview { min-width:0; border-top:1px solid var(--border); padding-top:16px; }
+.nb-promotions-preview-art { display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); align-items:center; gap:8px; min-height:180px; padding:16px; border-radius:13px; overflow:hidden; }
+.admin-modern .nb-promotions-preview-art p { color:var(--nb-promo-ink); overflow-wrap:anywhere; }
+.admin-modern .nb-promotions-preview-title { font-size:clamp(1.1rem,6cqi,2.5rem); font-weight:800; line-height:1.15; }
+.admin-modern .nb-promotions-preview-price { font-size:clamp(1.15rem,5.5cqi,2rem); font-weight:800; line-height:1.2; }
+.admin-modern .nb-promotions-switch { min-width:44px; width:44px; height:25px; border:1px solid var(--muted-foreground); }
+.admin-modern .nb-promotions-switch[data-checked] { background:var(--promo-admin-accent); border-color:var(--promo-admin-accent); }
+.admin-modern .nb-promotions-switch [data-slot=switch-thumb] { width:19px; height:19px; margin-inline:2px; background:var(--background); }
+.admin-modern .nb-promotions-switch[data-checked] [data-slot=switch-thumb] { background:var(--promo-admin-on-accent); transform:translateX(17px); }
+.nb-promotions-admin :is(button,input):focus-visible { outline:2px solid var(--promo-admin-accent); outline-offset:3px; }
+@media(min-width:480px) { .nb-promotions-days { grid-template-columns:repeat(4,minmax(0,1fr)); } .nb-promotions-summary { grid-template-columns:140px minmax(0,1fr); } .nb-promotions-field { grid-template-columns:minmax(110px,.7fr) minmax(0,1.5fr); } }
+@media(min-width:768px) { .nb-promotions-decoration { display:flex; } .nb-promotions-days { grid-template-columns:repeat(7,minmax(0,1fr)); } }
+@media(min-width:1200px) { .nb-promotions-overview { grid-template-columns:minmax(0,2fr) minmax(0,1fr); } .nb-promotions-editor { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:22px; } .nb-promotions-preview { border-top:0; padding-top:0; border-inline-start:1px solid var(--border); padding-inline-start:22px; } .nb-promotions-preview-art { min-height:220px; } }
+@media(min-width:1500px) { .nb-promotions-summary { grid-template-columns:165px minmax(0,1fr); } .nb-promotions-stats { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media(prefers-reduced-motion:reduce) { .nb-promotions-switch,.nb-promotions-switch [data-slot=switch-thumb] { transition:none; } }

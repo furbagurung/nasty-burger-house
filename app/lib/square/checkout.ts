@@ -2,6 +2,8 @@ import "server-only";
 
 import type { createOrderDispatchPayload } from "../order-dispatch";
 import { getSquareConfig, squareRequest } from "./api";
+import { buildMondaySquareLine } from "../promotions/checkout-line";
+import { readMondayOnlineEligibility } from "../promotions/service";
 
 type OrderPayload = ReturnType<typeof createOrderDispatchPayload>;
 
@@ -76,6 +78,11 @@ export async function createSquareCheckout(
     throw new Error("Square location ID is not configured.");
   }
 
+  const hasPromotion = payload.lines.some(line => line.promotionId !== undefined);
+  // Hosted links currently have no enforced Monday expiry. Never create one for a promotion.
+  if (hasPromotion) throw new Error("Monday promotion payment activation is locked.");
+  const eligibility = hasPromotion ? await readMondayOnlineEligibility() : null;
+  const mapping = eligibility && "mapping" in eligibility ? eligibility.mapping : null;
   const redirectUrl = checkoutRedirectUrl(payload.orderId, requestOrigin);
   const supportEmail = process.env.SQUARE_MERCHANT_SUPPORT_EMAIL?.trim();
 
@@ -95,7 +102,7 @@ export async function createSquareCheckout(
             ...(verifiedAccountUserId ? { nbh_user_id: verifiedAccountUserId } : {}),
             ...(rewardTierId ? { nbh_reward_tier_id: rewardTierId, nbh_reward_checkout: "yes" } : {}),
           },
-          line_items: payload.lines.map((line) => ({
+          line_items: payload.lines.map((line) => buildMondaySquareLine(line, mapping) ?? ({
             name: line.name,
             quantity: String(line.quantity),
             base_price_money: {

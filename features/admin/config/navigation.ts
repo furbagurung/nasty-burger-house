@@ -18,7 +18,6 @@ export type AdminSection =
 // They are omitted from both desktop and mobile navigation while on hold.
 const deferredSectionIds: ReadonlySet<string> = new Set([
   "drip-points",
-  "promotions",
   "reports",
   "team-access",
 ]);

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import MenuCategoryPage from "../../components/menu-category-page";
-import { readPublicMondayBbqPromotion } from "../../lib/promotions/service";
+import { menuItems } from "../../data/menu";
 import { mondayDealCategory } from "../../data/menu-pages";
 
 export const metadata: Metadata = {
@@ -9,9 +9,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-export const dynamic = "force-dynamic";
-
-export default async function MondayDealPage() {
-  const offer = await readPublicMondayBbqPromotion();
-  return <MenuCategoryPage category={mondayDealCategory} items={[]} initialMondayOffer={offer} />;
+export default function MondayDealPage() {
+  return <MenuCategoryPage category={mondayDealCategory} items={menuItems.filter(item => item.category === "monday-deal")} />;
 }

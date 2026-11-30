@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 
 import { getAdminClientOrNull } from "./supabase/admin";
 import { getServerClientOrNull } from "./supabase/server";
@@ -14,7 +15,8 @@ export type AdminAuthResult =
       reason: "not-configured" | "unauthenticated" | "forbidden";
     };
 
-export async function verifyAdmin(): Promise<AdminAuthResult> {
+// React cache deduplicates within one server render only; no shared session cache.
+export const verifyAdmin = cache(async function verifyAdmin(): Promise<AdminAuthResult> {
   const [supabase, admin] = await Promise.all([
     getServerClientOrNull(),
     Promise.resolve(getAdminClientOrNull()),
@@ -56,4 +58,4 @@ export async function verifyAdmin(): Promise<AdminAuthResult> {
     },
     admin,
   };
-}
+});

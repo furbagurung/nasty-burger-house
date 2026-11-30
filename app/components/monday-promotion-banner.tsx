@@ -57,7 +57,7 @@ export function useMondayPromotionState(initialOffer?: Offer | null, enabled = t
 export function useMondayPromotion() { return useMondayPromotionState().offer; }
 
 const product = menuItems.find(item => item.id === mondayBbqPromotion.id)!;
-const price = new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD" }).format(product.price);
+const price = new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD", currencyDisplay: "code" }).format(product.price).replace(/^AUD\s*/, "A$");
 
 export function MondayPromotionCard({ offer }: { offer: Offer | null }) {
   if (!offer) return null;
@@ -71,8 +71,7 @@ function CompactMondayOffer({ purchasable, pending = false }: { purchasable: boo
         <Link href="/product/monday-bbq-beast" className="nb-promo-banner relative isolate grid min-h-[154px] grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)] items-center overflow-hidden rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] sm:min-h-52 sm:grid-cols-2">
           <span className="relative z-10 flex min-w-0 flex-col items-start gap-1 py-3 pl-3 pr-1 sm:gap-2 sm:py-5 sm:pl-8">
             <span className="nb-promo-pill inline-flex rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase leading-tight tracking-wider sm:px-3.5 sm:text-xs">Monday only</span>
-            <span className="block text-[clamp(1rem,4.7vw,1.25rem)] font-black leading-[1.05] tracking-tight sm:text-3xl lg:text-4xl">BBQ Beast <span className="sm:whitespace-nowrap">Combo</span></span>
-            <span className="nb-promo-description text-xs leading-tight sm:text-sm">Burger + fries + drink</span>
+            <span className="nb-promo-title"><span className="nb-promo-title-red">BBQ Beast</span>{" "}<span className="nb-promo-title-gold">Combo</span></span>
             <span className="text-[clamp(1.7rem,7vw,2.1rem)] font-black leading-none tracking-tight tabular-nums sm:text-5xl">{price}</span>
             <span className="nb-promo-pill mt-1 inline-flex min-h-9 items-center gap-2 rounded-full px-3 py-2 text-xs font-bold leading-tight sm:px-5 sm:text-sm">{pending ? "View deal" : purchasable ? "Order now" : "View offer"} <span aria-hidden="true">→</span></span>
           </span>

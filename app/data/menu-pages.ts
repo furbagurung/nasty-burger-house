@@ -89,7 +89,7 @@ export const menuNavigationCategories = menuNavigationIds.flatMap((id) => {
 });
 
 export function findMenuPageCategory(value: string) {
-  return value === "monday-deal" ? mondayDealCategory : menuPageCategories.find((category) => category.id === value);
+  return value === "wednesday-deal" ? wednesdayDealCategory : value === "monday-deal" ? mondayDealCategory : menuPageCategories.find((category) => category.id === value);
 }
 
 // Scheduled category; navigation visibility is controlled by live eligibility.
@@ -98,3 +98,5 @@ export const mondayDealCategory = {
   image: "/images/monday-bbq-beast-combo.webp",
   description: "Monday BBQ Beast combo with fries and a standard drink.",
 } as const;
+
+export const wednesdayDealCategory = { id:"wednesday-deal", label:"Wednesday Deal", shortLabel:"W", image:"/images/final-menu-photo/Peri-Beast-v2.jpg", description:"Wednesday Peri Beast combo with fries and a standard drink." } as const;

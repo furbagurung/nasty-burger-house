@@ -1,5 +1,5 @@
 import { readBanner } from "./banner-settings";
-import { resolveWednesdayPromotion, wednesdayPeriPromotion, type WeeklyPromotionId } from "./schedule";
+import { applyWednesdayOrderControl, resolveWednesdayPromotion, wednesdayPeriPromotion, type WeeklyPromotionId } from "./schedule";
 import "server-only";
 import type { MondaySquareMapping } from "./checkout-line";
 import type { PromotionAvailability } from "./schedule";
@@ -93,9 +93,7 @@ export async function readWednesdayStandardCheckoutEligibility() {
  const [banner,control,settings] = await Promise.all([readBanner("Wednesday"),readShopControl(),readPromotionSettings(wednesdayPeriPromotion.id)]);
  const now=new Date();
  const status=resolveWednesdayPromotion(banner?.enabled===true && Boolean(banner.image) && banner.priceCents===wednesdayPeriPromotion.priceCents,resolveShopStatus(control,now),now);
- if(status.reason!=="active") return status;
- if (settings?.enabled !== true) return {...status,reason:"disabled" as const};
- return squareConfigurationState().configured ? {...status,purchasable:true} : {...status,reason:"configuration-required" as const};
+ return applyWednesdayOrderControl(status, settings?.enabled === true, squareConfigurationState().configured);
 }
 export async function readWeeklyEligibility(id:WeeklyPromotionId) {
  return id===wednesdayPeriPromotion.id ? readWednesdayStandardCheckoutEligibility() : readMondayStandardCheckoutEligibility();

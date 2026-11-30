@@ -38,11 +38,12 @@ export async function readMondayOnlineEligibility() {
     const drinkModifiers = response.object ? resolveMondayDrinkModifiers(response.object, response.related_objects ?? [], square.locationId, adultDrinkChoices) : null;
     const checkedAt = new Date();
     const shop = resolveShopStatus(control, checkedAt);
-    return resolveMondayBbqPromotion(
+    const availability = resolveMondayBbqPromotion(
       { ...config, squareVariationId: verifiedVariationId, catalogueVerified: Boolean(verifiedVariationId && drinkModifiers) },
       { acceptingOrders: shop.acceptingOrders },
       checkedAt,
     );
+    return { ...availability, mapping: availability.purchasable && verifiedVariationId && drinkModifiers ? { variationId: verifiedVariationId, drinkModifiers } : null };
   } catch {
     return resolveMondayBbqPromotion(config, { acceptingOrders: false }, new Date());
   }

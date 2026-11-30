@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
@@ -106,6 +106,7 @@ export function AdminMenuManagement({
   reason?: AvailabilityError;
 }) {
   const [soldOutIds, setSoldOutIds] = useState(initialSoldOutIds);
+  const [previousInitialSoldOutIds, setPreviousInitialSoldOutIds] = useState(initialSoldOutIds);
   const [view, setView] = useState<MenuView>("grid");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"all" | (typeof menuItems)[number]["category"]>("all");
@@ -118,7 +119,11 @@ export function AdminMenuManagement({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  useEffect(() => setSoldOutIds(initialSoldOutIds), [initialSoldOutIds]);
+  // Reconcile a new server snapshot before rendering children, not in an effect.
+  if (initialSoldOutIds !== previousInitialSoldOutIds) {
+    setPreviousInitialSoldOutIds(initialSoldOutIds);
+    setSoldOutIds(initialSoldOutIds);
+  }
 
   const soldOutSet = useMemo(() => new Set(soldOutIds), [soldOutIds]);
   const soldOutCount = menuItems.filter((item) => soldOutSet.has(item.id)).length;

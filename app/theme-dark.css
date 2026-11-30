@@ -577,3 +577,37 @@
 .dark {
   --nb-promo-red: #8e3540;
 }
+
+/* Compact campaign graphics. Real food artwork is never filtered or recoloured. */
+:root {
+  --nb-promo-canvas: #121212;
+  --nb-promo-button: #a71930;
+  --nb-promo-copy: rgb(255 255 255 / 87%);
+}
+.dark {
+  --nb-promo-button: #983442;
+}
+.nb-promo-banner {
+  color: var(--nb-promo-ink);
+  background: radial-gradient(ellipse at 86% 85%, var(--nb-promo-red) 0%, transparent 63%), linear-gradient(110deg, var(--nb-promo-canvas) 25%, var(--nb-promo-charcoal) 100%);
+  outline-color: var(--nb-promo-ink);
+}
+.nb-promo-banner::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 75%;
+  height: 140%;
+  right: -24%;
+  top: -42%;
+  border: 2px solid var(--nb-promo-red);
+  border-radius: 50%;
+  transform: rotate(-18deg);
+  pointer-events: none;
+}
+.nb-promo-banner .nb-promo-pill {
+  background: var(--nb-promo-button);
+  color: var(--nb-promo-ink);
+}
+.nb-promo-banner .nb-promo-description { color: var(--nb-promo-copy); }
+.dark .nb-promo-banner { color: var(--nb-promo-ink); }

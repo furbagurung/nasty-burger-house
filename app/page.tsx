@@ -1,5 +1,6 @@
 import { getServiceStatus } from "./lib/service";
 import { unavailableShopStatus } from "./lib/shop-control";
+import MondayPromotionBanner from "./components/monday-promotion-banner";
 import FindUsSection from "./components/find-us-section";
 import HomeBeastMonthEnhancer from "./components/home-beast-month-enhancer";
 import HomeHeroPhotographyEnhancer from "./components/home-hero-photography-enhancer";
@@ -17,6 +18,7 @@ export default function Home() {
         items={menuItems}
         initialServiceStatus={unavailableShopStatus(getServiceStatus())}
       />
+      <MondayPromotionBanner />
       <FindUsSection />
       <HomeBeastMonthEnhancer />
       <HomeHeroPhotographyEnhancer />

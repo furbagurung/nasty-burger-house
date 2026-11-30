@@ -1,0 +1,64 @@
+import "server-only";
+
+import { readPromotionSettings } from "./settings";
+import { adultDrinkChoices } from "../../data/menu";
+import { readShopControl, resolveShopStatus } from "../shop-status";
+import { getSquareConfig, squareRequest } from "../square/api";
+import { mondayBbqPromotion, resolveMondayBbqPromotion } from "./schedule";
+
+import { mondayBbqSquareItemId, resolveMondayBbqVariation, resolveMondayDrinkModifiers, type CatalogObject } from "./catalogue";
+
+/** Read-only verification. Never create or modify Square catalogue objects here. */
+export async function readMondayBbqPromotion() {
+  const settings = await readPromotionSettings();
+  const enabled = process.env.NBH_MONDAY_BBQ_ENABLED === "true" && settings?.enabled === true;
+  const preferredId = process.env.NBH_MONDAY_BBQ_SQUARE_VARIATION_ID?.trim() || undefined;
+  const squareVariationId = preferredId ?? mondayBbqSquareItemId;
+  const config = { enabled, squareVariationId, catalogueVerified: false };
+  const now = new Date();
+  const scheduled = resolveMondayBbqPromotion(
+    { ...config, catalogueVerified: true }, { acceptingOrders: false }, now,
+  );
+  if (!enabled || !squareVariationId || scheduled.reason !== "shop-closed") {
+    return scheduled;
+  }
+
+  try {
+    const square = getSquareConfig();
+    if (!square.accessToken || !square.locationId) {
+      return resolveMondayBbqPromotion(config, { acceptingOrders: false }, now);
+    }
+    const [response, control] = await Promise.all([
+      squareRequest<{ object?: CatalogObject; related_objects?: CatalogObject[] }>(
+        "/v2/catalog/object/" + encodeURIComponent(mondayBbqSquareItemId) + "?include_related_objects=true",
+      ),
+      readShopControl(),
+    ]);
+    const verifiedVariationId = resolveMondayBbqVariation(response.object, mondayBbqSquareItemId, square.locationId, preferredId);
+    const drinkModifiers = response.object ? resolveMondayDrinkModifiers(response.object, response.related_objects ?? [], square.locationId, adultDrinkChoices) : null;
+    const checkedAt = new Date();
+    const shop = resolveShopStatus(control, checkedAt);
+    return resolveMondayBbqPromotion(
+      { ...config, squareVariationId: verifiedVariationId, catalogueVerified: Boolean(verifiedVariationId && drinkModifiers) },
+      { acceptingOrders: shop.acceptingOrders && shop.statusTone === "open" },
+      checkedAt,
+    );
+  } catch {
+    return resolveMondayBbqPromotion(config, { acceptingOrders: false }, new Date());
+  }
+}
+
+export async function readPublicMondayBbqPromotion() {
+  const availability = await readMondayBbqPromotion();
+  if (!availability.visible) return null;
+  return {
+    id: mondayBbqPromotion.id,
+    name: mondayBbqPromotion.name,
+    priceCents: mondayBbqPromotion.priceCents,
+    currency: "AUD" as const,
+    drinkChoices: [...adultDrinkChoices],
+    earnsLoyalty: mondayBbqPromotion.earnsLoyalty,
+    // Discovery only until the promotion checkout integration is complete.
+    purchasable: false as const,
+  };
+}

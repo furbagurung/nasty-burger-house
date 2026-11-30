@@ -10,12 +10,14 @@ import {
   type MenuPageCategory,
 } from "../data/menu-pages";
 import { FooterUtilityLinks } from "./footer-legal-links";
+import { MondayPromotionCard, useMondayPromotion } from "./monday-promotion-banner";
+import { mondayDealCategory } from "../data/menu-pages";
 import MenuItemMedia from "./menu-item-media";
 import MobileBottomNav from "./mobile-bottom-nav";
 import { useMenuAvailability } from "./use-menu-availability";
 
 type MenuCategoryPageProps = {
-  category: MenuPageCategory;
+  category: MenuPageCategory | typeof mondayDealCategory;
   items: MenuItem[];
 };
 
@@ -26,6 +28,10 @@ export default function MenuCategoryPage({
   const categoryRailRef = useRef<HTMLElement | null>(null);
   const { soldOutIds } = useMenuAvailability();
   const soldOutSet = new Set(soldOutIds);
+  const offer = useMondayPromotion();
+  const isMondayDeal = category.id === "monday-deal";
+  const hasOffer = Boolean(offer);
+  const navigation = hasOffer ? [mondayDealCategory, ...menuNavigationCategories] : menuNavigationCategories;
 
   useLayoutEffect(() => {
     const rail = categoryRailRef.current;
@@ -59,7 +65,7 @@ export default function MenuCategoryPage({
     });
 
     return () => window.cancelAnimationFrame(frame);
-  }, [category.id]);
+  }, [category.id, hasOffer]);
 
   return (
     <div className="catalogue-shell menu-catalogue-shell">
@@ -93,7 +99,7 @@ export default function MenuCategoryPage({
         >
           <p>Our menu</p>
           <nav>
-            {menuNavigationCategories.map((menuCategory) => (
+            {navigation.map((menuCategory) => (
               <Link
                 className={menuCategory.id === category.id ? "is-active" : ""}
                 href={`/menu/${menuCategory.id}`}
@@ -120,6 +126,8 @@ export default function MenuCategoryPage({
             <h1 id="catalogue-title">{category.label}</h1>
           </div>
 
+          <MondayPromotionCard offer={offer} configure={isMondayDeal} />
+          {isMondayDeal && !offer && <div className="nb-theme-surface rounded-lg border p-4"><p className="nb-theme-text-primary">The Monday deal is currently unavailable.</p><Link href="/menu/burgers" className="mt-3 inline-block underline">Browse the regular menu</Link></div>}
           <div className="catalogue-product-grid catalogue-product-grid--browse">
             {items.map((item) => (
               <Link

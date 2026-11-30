@@ -203,6 +203,7 @@ function normaliseCart(value: unknown): CartLine[] {
         lineId: line.lineId,
         itemId: line.itemId,
         quantity: Math.max(1, Math.floor(line.quantity)),
+        ...(line.promotionId === "monday-bbq-beast" ? { promotionId: line.promotionId } : {}),
         combo: Boolean(line.combo),
         drink: typeof line.drink === "string" ? line.drink : undefined,
         modifiers,
@@ -673,6 +674,7 @@ export default function OrderExperience({
   }
 
   function editCartLine(line: CartLine) {
+    if (line.promotionId) return;
     const item = items.find((entry) => entry.id === line.itemId);
     if (!item) return;
 
@@ -1706,18 +1708,18 @@ export default function OrderExperience({
                     return (
                       <article className="cart-line" key={line.lineId}>
                         <div className="cart-line__main">
-                          <h3>{item.name}</h3>
+                          <h3>{line.promotionId ? "Monday BBQ Beast Combo" : item.name}</h3>
                           {details.map((detail) => (
                             <p key={detail}>{detail}</p>
                           ))}
                           <strong>{formatPrice(lineTotal)}</strong>
                           <div className="cart-line__actions">
-                            <button
+                            {!line.promotionId && <button
                               type="button"
                               onClick={() => editCartLine(line)}
                             >
                               Edit
-                            </button>
+                            </button>}
                             <button
                               type="button"
                               onClick={() => removeLine(line.lineId)}

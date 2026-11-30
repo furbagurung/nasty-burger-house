@@ -30,6 +30,7 @@ import MenuItemMedia from "./menu-item-media";
 import ButtonWithIcon from "@/components/ui/button-witn-icon";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import BunChoiceSelector from "./bun-choice-selector";
+import { useMondayPromotionState } from "./monday-promotion-banner";
 import { useMenuAvailability } from "./use-menu-availability";
 
 type ProductDetailPageProps = {
@@ -129,11 +130,14 @@ function readStoredCart(): CartLine[] {
 export default function ProductDetailPage({ item: catalogueItem }: ProductDetailPageProps) {
   const { soldOutIds, ready: availabilityReady } = useMenuAvailability();
   const soldOutSet = new Set(soldOutIds);
-  const item = { ...catalogueItem, soldOut: soldOutSet.has(catalogueItem.id) };
+  const fixedCombo = catalogueItem.includedCombo === true;
+  const { offer, loading: promotionLoading } = useMondayPromotionState(undefined, fixedCombo);
+  const item = { ...catalogueItem, soldOut: soldOutSet.has(catalogueItem.id) || (fixedCombo && soldOutSet.has("bbq-beast")) };
   const category = findMenuPageCategory(item.category);
   const drinkSoldOut = (name: string) => soldOutSet.has(name.toLowerCase().replaceAll(" ", "-"));
   const [quantity, setQuantity] = useState(1);
-  const [isCombo, setIsCombo] = useState(false);
+  const [comboUpgrade, setIsCombo] = useState(false);
+  const isCombo = fixedCombo || comboUpgrade;
   const reducedMotion = useReducedMotion();
   const transitions = drawerMotion(reducedMotion !== false);
   const press = reducedMotion !== false ? undefined : { scale: 0.97 };
@@ -219,7 +223,7 @@ export default function ProductDetailPage({ item: catalogueItem }: ProductDetail
     item.category === "burgers" || item.id === "monster-cheese" ? bun : undefined,
     item.boxConfig ? boxBunChoices : undefined,
   );
-  const unitPrice = item.price + extrasPrice + (isCombo ? comboUpgradePrice : 0) + bunSurcharge;
+  const unitPrice = item.price + extrasPrice + (isCombo && !fixedCombo ? comboUpgradePrice : 0) + bunSurcharge;
 
   const totalPrice = unitPrice * quantity;
   const selectedExtrasCount = addOnModifiers.reduce(
@@ -319,6 +323,7 @@ export default function ProductDetailPage({ item: catalogueItem }: ProductDetail
   }
 
   function addToCart() {
+    if (fixedCombo && !offer?.purchasable) { setSelectionError("The Monday deal is not currently available."); return; }
     if (!availabilityReady) {
       setSelectionError("We could not verify stock yet. Please try again shortly.");
       return;
@@ -356,6 +361,7 @@ export default function ProductDetailPage({ item: catalogueItem }: ProductDetail
     const line: CartLine = {
       lineId: crypto.randomUUID(),
       itemId: item.id,
+      ...(fixedCombo ? { promotionId: "monday-bbq-beast" as const } : {}),
       quantity,
       combo: isCombo,
       drink: isCombo ? drink : undefined,
@@ -507,13 +513,13 @@ export default function ProductDetailPage({ item: catalogueItem }: ProductDetail
               />
             )}
 
-            {item.canUpgrade && (
+            {(item.canUpgrade || fixedCombo) && (
               <section className="product-custom-section">
                 <div className="product-custom-section__heading">
-                  <div><span>01</span><h2>Upgrade to the Beast Combo</h2></div>
-                  <strong>+{money.format(comboUpgradePrice)}</strong>
+                  <div><span>01</span><h2>{fixedCombo ? "Included with your combo" : "Upgrade to the Beast Combo"}</h2></div>
+                  {!fixedCombo && <strong>+{money.format(comboUpgradePrice)}</strong>}
                 </div>
-                <motion.button tabIndex={0} whileTap={press}
+                {!fixedCombo && <motion.button tabIndex={0} whileTap={press}
                   className={`product-choice-card${isCombo ? " is-selected" : ""}`}
                   type="button"
                   onClick={toggleCombo}
@@ -532,7 +538,7 @@ export default function ProductDetailPage({ item: catalogueItem }: ProductDetail
                     />
                   </span>
                   <span><strong>Add Nasty Fries + drink</strong></span>
-                </motion.button>
+                </motion.button>}
 
                 {isCombo && (
                   <div className="product-combo-includes">
@@ -596,7 +602,9 @@ export default function ProductDetailPage({ item: catalogueItem }: ProductDetail
               </section>
             )}
 
-            {!availabilityReady ? (
+            {fixedCombo && (promotionLoading || !offer?.purchasable) ? (
+              <p role="status" className="rounded-lg bg-muted p-4 text-sm text-foreground">{promotionLoading ? "Checking availability…" : "Available on Mondays during opening hours."}</p>
+            ) : !availabilityReady ? (
               <p role="status" className="rounded-lg bg-muted p-4 text-sm font-medium text-foreground">
                 Checking current availability…
               </p>

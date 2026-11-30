@@ -28,6 +28,7 @@ export default function MenuItemMedia({
     return (
       <Image
         src={image}
+        unoptimized={image.startsWith("/api/promotions/image/")}
         alt={
           usesTemporaryImage
             ? `${item.name} temporary food photography`

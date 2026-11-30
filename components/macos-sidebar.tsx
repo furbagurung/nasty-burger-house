@@ -86,6 +86,7 @@ export function MacOSSidebar({
                 )}
                 <Link
                 href={item.href}
+                prefetch={null}
                 title={!isOpen ? item.label : undefined}
                 aria-label={!isOpen ? item.label : undefined}
                 aria-current={active ? "page" : undefined}

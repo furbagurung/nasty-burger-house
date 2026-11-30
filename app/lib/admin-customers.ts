@@ -302,21 +302,22 @@ type SquareCustomerSnapshot = {
 };
 
 async function loadSquareCustomerSnapshot(): Promise<SquareCustomerSnapshot> {
-  const squareCustomers = await loadSquareEnrolledCustomers();
-
   // Directory customers may have POS profiles but no Square Loyalty account.
   // Read only: never create accounts or adjust loyalty points in this view.
   let directoryCustomers: SquareEnrolledCustomer[] = [];
   let directoryCount: number | null = null;
   let directoryError: string | null = null;
 
-  try {
-    directoryCustomers = await loadSquareDirectoryCustomers();
+  const [squareCustomers, directoryResult] = await Promise.all([
+    loadSquareEnrolledCustomers(),
+    loadSquareDirectoryCustomers().then(customers => ({ok:true as const, customers})).catch((error:unknown)=>({ok:false as const,error})),
+  ]);
+  if (directoryResult.ok) {
+    directoryCustomers = directoryResult.customers;
     directoryCount = directoryCustomers.length;
-  } catch (error) {
-    console.error("[NBH admin Square directory fetch failed]", error);
-    directoryError =
-      "Square directory could not be loaded; loyalty accounts are still shown.";
+  } else {
+    console.error("[NBH admin Square directory fetch failed]", directoryResult.error);
+    directoryError = "Square directory could not be loaded; loyalty accounts are still shown.";
   }
 
   const loyaltyIds = new Set(

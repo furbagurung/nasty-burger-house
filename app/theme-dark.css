@@ -899,3 +899,20 @@
 @media(min-width:1200px) { .nb-shop-summary { grid-template-columns:repeat(4,minmax(0,1fr)); } .admin-modern .nb-shop-refresh .admin-shop-control__overview { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media(max-width:640px) { .nb-shop-header-art { display:none; } .nb-shop-refresh .admin-shop-control__heading { flex-wrap:wrap; } .nb-shop-refresh .admin-shop-control__banner { flex-wrap:wrap; } .nb-shop-refresh .admin-shop-control__banner-icon { width:64px; height:58px; } .nb-shop-refresh .admin-shop-control__banner-icon svg { width:100%; height:auto; } }
 @media(prefers-reduced-motion:reduce) { .nb-shop-refresh [data-slot=switch],.nb-shop-refresh [data-slot=switch-thumb] { transition:none; } }
+
+/* Reuse the existing accessible Sheet primitive as a centered hours dialog. */
+.nb-shop-hours-modal[data-side=right] {
+ inset:auto; top:50%; left:50%; right:auto; bottom:auto;
+ width:min( calc(100% - 24px), 440px); max-width:440px; height:auto;
+ max-height:calc(100dvh - 32px); overflow-y:auto;
+ transform:translate(-50%,-50%); translate:none;
+ border:1px solid var(--border); border-radius:16px;
+ background:var(--popover); color:var(--popover-foreground);
+ font-family:var(--font-inter, sans-serif); gap:8px;
+}
+.nb-shop-hours-modal[data-side=right][data-starting-style],
+.nb-shop-hours-modal[data-side=right][data-ending-style] { translate:none; transform:translate(-50%,-50%); }
+.nb-shop-hours-modal .nb-shop-hours-save { background:var(--admin-sidebar-active,#AC3342); color:#fff; }
+.dark .nb-shop-hours-modal[data-side=right] { background:var(--nb-dark-raised); color:var(--nb-dark-text-primary); border-color:var(--nb-dark-border); box-shadow:none; }
+.dark .nb-shop-hours-modal .nb-shop-hours-save { background:var(--nb-dark-accent); color:var(--nb-dark-accent-ink); }
+@media(prefers-reduced-motion:reduce) { .nb-shop-hours-modal[data-side=right] { transition:none; } }

@@ -1,5 +1,8 @@
 "use client";
 
+import { useState } from "react";
+import AdminOfferTip from "@/app/components/admin-offer-tip";
+import { Button } from "@/components/ui/button";
 import { Eye, Layers3, Smartphone, UsersRound } from "lucide-react";
 import {
   CartesianGrid,
@@ -11,8 +14,6 @@ import {
   YAxis,
 } from "recharts";
 import type { AdminTrafficAnalyticsData } from "@/app/lib/admin-traffic-analytics";
-import type { SalesRange } from "@/app/lib/admin-sales-range";
-import { AdminPeriodFilter } from "@/components/admin/shared/admin-period-filter";
 import { AdminMetricCard } from "@/components/admin/shared/admin-metric-card";
 import { CountryFlagIcon, ReferrerFavicon } from "./traffic-rank-icon";
 import {
@@ -62,7 +63,7 @@ const regionNames =
 
 function countryLabel(code: string) {
   if (!code || code === "Unknown") return "Unknown";
-  return regionNames?.of(code) ?? code;
+  try { return regionNames?.of(code) ?? code; } catch { return code; }
 }
 
 function deviceLabel(value: string) {
@@ -132,24 +133,15 @@ function RankedList({
 
 export default function TrafficAnalyticsSection({
   data,
-  selection,
 }: {
   data: AdminTrafficAnalyticsData;
-  selection: SalesRange;
 }) {
+  const [series,setSeries]=useState<"both"|"visitors"|"pageviews">("both");
   return (
     <section
       className="admin-traffic-section admin-traffic-dashboard"
-      aria-labelledby="website-traffic-heading"
+      aria-label="Website traffic report"
     >
-      <div className="admin-analytics-intro admin-traffic-intro">
-        <div>
-          <h2 id="website-traffic-heading">Website traffic</h2>
-          <p>Website visits, excluding admin pages.</p>
-        </div>
-        <AdminPeriodFilter pathname="/admin/analytics" selection={selection} />
-      </div>
-
       {!data.available ? (
         <Card className="admin-analytics-unavailable">
           <CardHeader>
@@ -174,6 +166,7 @@ export default function TrafficAnalyticsSection({
               {data.notice}
             </p>
           )}
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground"><span>{data.periodLabel} · Sydney time</span><span>Updated {new Intl.DateTimeFormat("en-AU",{timeZone:"Australia/Sydney",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}).format(new Date(data.generatedAt))}</span></div>
           <section
             className="admin-summary-grid admin-traffic-metrics admin-kpi-grid"
             aria-label="Website traffic summary"
@@ -199,7 +192,7 @@ export default function TrafficAnalyticsSection({
               index={2}
             />
             <AdminMetricCard
-              label="Mobile share"
+              label="Mobile views"
               value={data.metrics.mobileShare.toFixed(1) + "%"}
               icon={<Smartphone size={20} />}
               hint="Of page views"
@@ -212,22 +205,23 @@ export default function TrafficAnalyticsSection({
               <CardHeader>
                 <div className="admin-traffic-card-heading">
                   <div>
-                    <CardTitle>Traffic trend</CardTitle>
+                    <CardTitle>Traffic trends</CardTitle>
                     <CardDescription>{data.trendDescription}</CardDescription>
                   </div>
                   <span className="admin-traffic-card-period">{data.periodLabel}</span>
                 </div>
               </CardHeader>
               <CardContent>
+                <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Traffic chart series">{(["both","visitors","pageviews"] as const).map(mode=><Button key={mode} type="button" variant={series===mode?"secondary":"outline"} className="min-h-9" aria-pressed={series===mode} onClick={()=>setSeries(mode)}>{mode==="both"?"Both":mode==="visitors"?"Visitors":"Page views"}</Button>)}</div>
                 <div className="admin-traffic-chart-legend" aria-label="Line chart series">
-                  <span>
+                  {series !== "visitors" && <span>
                     <i className="admin-traffic-line-key is-pageviews" aria-hidden="true" />
                     Page views
-                  </span>
-                  <span>
+                  </span>}
+                  {series !== "pageviews" && <span>
                     <i className="admin-traffic-line-key is-visitors" aria-hidden="true" />
                     Visitors
-                  </span>
+                  </span>}
                 </div>
                 <ChartContainer
                   config={trafficChartConfig}
@@ -263,6 +257,8 @@ export default function TrafficAnalyticsSection({
                     />
                     <Line
                       dataKey="pageviews"
+                      hide={series==="visitors"}
+                      isAnimationActive={false}
                       type="monotone"
                       stroke="var(--color-pageviews)"
                       strokeWidth={2.5}
@@ -276,6 +272,8 @@ export default function TrafficAnalyticsSection({
                     />
                     <Line
                       dataKey="visitors"
+                      hide={series==="pageviews"}
+                      isAnimationActive={false}
                       type="linear"
                       stroke="var(--color-visitors)"
                       strokeWidth={2.1}
@@ -295,7 +293,7 @@ export default function TrafficAnalyticsSection({
 
             <Card className="admin-analytics-card admin-traffic-device-card">
               <CardHeader>
-                <CardTitle>Devices</CardTitle>
+                <div className="flex items-center gap-1"><CardTitle>Devices</CardTitle><AdminOfferTip text="Device percentages are based on page views, not unique people."/></div>
                 <CardDescription>
                   Share of page views
                 </CardDescription>
@@ -326,6 +324,7 @@ export default function TrafficAnalyticsSection({
                           };
                         })}
                         dataKey="pageviews"
+                        isAnimationActive={false}
                         nameKey="key"
                         innerRadius={58}
                         outerRadius={82}
@@ -376,7 +375,7 @@ export default function TrafficAnalyticsSection({
           <section className="admin-traffic-lists" aria-label="Website traffic breakdowns">
             <Card className="admin-analytics-card admin-traffic-list-card admin-traffic-list-card--pages">
               <CardHeader>
-                <CardTitle>Top pages</CardTitle>
+                <CardTitle>Most visited pages</CardTitle>
                 <CardDescription>
                   By page views
                 </CardDescription>
@@ -394,7 +393,7 @@ export default function TrafficAnalyticsSection({
 
             <Card className="admin-analytics-card admin-traffic-list-card admin-traffic-list-card--sources">
               <CardHeader>
-                <CardTitle>Traffic sources</CardTitle>
+                <div className="flex items-center gap-1"><CardTitle>Traffic sources</CardTitle><AdminOfferTip text="Direct visits have no recorded referrer. Visitors may appear in more than one source."/></div>
                 <CardDescription>
                   Referrers and direct visits
                 </CardDescription>

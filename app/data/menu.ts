@@ -1,5 +1,6 @@
 export type MenuCategoryId =
   | "monday-deal"
+  | "wednesday-deal"
   | "featured"
   | "burgers"
   | "loaded-sides"
@@ -94,6 +95,7 @@ const sauceAddOns = [...sauceModifierIds];
 const burgerModifierIds = ["beef-patty", "cheese", ...sauceAddOns];
 
 export const menuItems: MenuItem[] = [
+  { id:"wednesday-peri-beast", name:"Wednesday Peri Beast Combo", category:"wednesday-deal", description:"Peri Beast burger, Nasty Fries and your choice of standard drink. Wednesdays only.", price:18.99, priceConfirmed:true, image:"/images/final-menu-photo/Peri-Beast-v2.jpg", includedCombo:true },
   { id: "monday-bbq-beast", name: "Monday BBQ Beast Combo", category: "monday-deal", description: "BBQ Beast burger, Nasty Fries and your choice of standard drink. Mondays only.", price: 18.99, priceConfirmed: true, image: "/images/monday-bbq-beast-combo.webp", includedCombo: true },
   {
     id: "og-nasty",

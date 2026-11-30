@@ -1,7 +1,6 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
-import Link from "next/link";
 import type { AdminCustomer } from "@/app/lib/admin-customers";
 import { Badge } from "@/components/ui/badge";
 import { CustomerDataTableColumnHeader } from "./customer-data-table-column-header";
@@ -9,8 +8,8 @@ import type { CustomerTableFeatures } from "./customer-data-table-features";
 
 const STORE_TIME_ZONE = "Australia/Sydney";
 
-function formatDateTime(value: string | null) {
-  if (!value) return "Never";
+export function formatDateTime(value: string | null) {
+  if (!value || !Number.isFinite(Date.parse(value))) return "Never";
 
   return new Intl.DateTimeFormat("en-AU", {
     day: "numeric",
@@ -22,7 +21,7 @@ function formatDateTime(value: string | null) {
   }).format(new Date(value));
 }
 
-function sourceLabel(customer: AdminCustomer) {
+export function sourceLabel(customer: AdminCustomer) {
   if (customer.source === "both") return "Website + Square";
   if (customer.source === "square") return "Square";
   return "Website";
@@ -34,14 +33,14 @@ function sourceClass(customer: AdminCustomer) {
   return "is-website";
 }
 
-function customerDripPoints(customer: AdminCustomer) {
+export function customerDripPoints(customer: AdminCustomer) {
   return (
     customer.squareDripPoints ??
     (customer.websiteAccount ? customer.websiteDripPoints : null)
   );
 }
 
-function customerLastActivity(customer: AdminCustomer) {
+export function customerLastActivity(customer: AdminCustomer) {
   return customer.websiteAccount
     ? customer.lastSignInAt
     : customer.updatedAt;
@@ -55,57 +54,13 @@ export const customerColumns: ColumnDef<
     accessorKey: "name",
     sortFn: "text",
     header: ({ column }) => (
-      <CustomerDataTableColumnHeader column={column} title="Name" />
+      <CustomerDataTableColumnHeader column={column} title="Customer" />
     ),
     cell: ({ row }) => (
       <div className="admin-history-customer-cell">
         <strong className="admin-customer-name">{row.original.name}</strong>
-        {row.original.squareCustomerId && (
-          <Link
-            className="admin-history-customer-link"
-            href={`/admin/orders?customer=${encodeURIComponent(row.original.squareCustomerId)}`}
-          >
-            View orders
-          </Link>
-        )}
       </div>
     ),
-  },
-  {
-    accessorKey: "email",
-    sortFn: "text",
-    header: ({ column }) => (
-      <CustomerDataTableColumnHeader column={column} title="Email" />
-    ),
-    cell: ({ row }) =>
-      row.original.email ? (
-        <a
-          className="admin-customer-contact-link"
-          href={`mailto:${row.original.email}`}
-        >
-          {row.original.email}
-        </a>
-      ) : (
-        <span className="admin-customer-muted">—</span>
-      ),
-  },
-  {
-    accessorKey: "phone",
-    sortFn: "alphanumeric",
-    header: ({ column }) => (
-      <CustomerDataTableColumnHeader column={column} title="Phone" />
-    ),
-    cell: ({ row }) =>
-      row.original.phone ? (
-        <a
-          className="admin-customer-contact-link"
-          href={`tel:${row.original.phone}`}
-        >
-          {row.original.phone}
-        </a>
-      ) : (
-        <span className="admin-customer-muted">—</span>
-      ),
   },
   {
     id: "lastActivity",

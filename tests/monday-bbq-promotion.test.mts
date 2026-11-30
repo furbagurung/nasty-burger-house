@@ -39,9 +39,10 @@ test("invalid time fails closed", () => {
 test("walk-in promotion visible on open Monday without Square mapping but cannot accept online payments", () => {
   assert.deepEqual(resolveMondayWalkInPromotion(true, open, monday), { visible: true, purchasable: false, reason: "active" });
 });
-test("walk-in promotion hidden when disabled, closed, or outside Monday", () => {
+test("promotion stays visible during Monday closures but hides when disabled or outside Monday", () => {
   assert.equal(resolveMondayWalkInPromotion(false, open, monday).visible, false);
-  assert.equal(resolveMondayWalkInPromotion(true, { acceptingOrders: false }, monday).visible, false);
+  assert.deepEqual(resolveMondayWalkInPromotion(true, { acceptingOrders: false }, monday), { visible: true, purchasable: false, reason: "shop-closed" });
+  assert.match(mondayCheckoutRejection(resolveMondayWalkInPromotion(true, { acceptingOrders: false }, monday), true)!, /closed/);
   assert.equal(resolveMondayWalkInPromotion(true, open, new Date("2026-11-30T13:00:00Z")).visible, false);
   assert.equal(resolveMondayWalkInPromotion(true, open, new Date(NaN)).visible, false);
 });
@@ -57,7 +58,7 @@ test("automatic shop mode accepts Monday walk-in promotion even with preview sta
   assert.equal(automatic.statusTone, "preview");
   assert.equal(automatic.acceptingOrders, true);
   assert.equal(resolveMondayWalkInPromotion(true, automatic, monday).visible, true);
-  assert.equal(resolveMondayWalkInPromotion(true, applyScheduledClosures(status, "closed", hours, [], "2026-11-30"), monday).visible, false);
+  assert.deepEqual(resolveMondayWalkInPromotion(true, applyScheduledClosures(status, "closed", hours, [], "2026-11-30"), monday), { visible: true, purchasable: false, reason: "shop-closed" });
 });
 
 import { mondayCheckoutRejection } from "../app/lib/promotions/schedule";

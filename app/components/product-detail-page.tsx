@@ -342,7 +342,7 @@ export default function ProductDetailPage({ item: catalogueItem }: ProductDetail
       setSelectionError("Choose a drink for your Beast Combo before adding it to the cart.");
       setIsExtrasDrawerOpen(false);
       setIsBoxDrawerOpen(false);
-      setIsDrinkDrawerOpen(true);
+      if (!fixedCombo) setIsDrinkDrawerOpen(true);
       return;
     }
 
@@ -513,7 +513,31 @@ export default function ProductDetailPage({ item: catalogueItem }: ProductDetail
               />
             )}
 
-            {(item.canUpgrade || fixedCombo) && (
+            {fixedCombo && (
+              <fieldset className="min-w-0 space-y-2">
+                <legend className="mb-2 text-base font-semibold nb-theme-text-primary">Choose your drink</legend>
+                {drinks.map(choice => {
+                  const image = drinkThumbnail(choice);
+                  const selected = drink === choice;
+                  return (
+                    <label key={choice} className={`relative flex min-h-16 cursor-pointer items-center gap-3 rounded-xl border p-2 focus-within:ring-2 focus-within:ring-ring ${selected ? "border-primary ring-1 ring-primary bg-accent" : "border-border bg-card hover:bg-muted"}`}>
+                      <input type="radio" name="included-combo-drink" value={choice} checked={selected} onChange={() => chooseDrink(choice)} className="sr-only" />
+                      <span className="relative size-12 shrink-0 overflow-hidden rounded-lg border bg-white" aria-hidden="true">
+                        {image ? <Image src={image} alt="" fill sizes="48px" className="object-contain" /> : <span className="product-drink-placeholder">{drinkInitials(choice)}</span>}
+                      </span>
+                      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <strong className="nb-theme-text-primary text-sm">{choice}</strong>
+                        <small className="nb-theme-text-secondary text-xs">Included with combo</small>
+                      </span>
+                      <span aria-hidden="true" className={`flex size-5 shrink-0 items-center justify-center rounded-full border ${selected ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground"}`}>{selected && <Check size={13} />}</span>
+                    </label>
+                  );
+                })}
+                {drinks.length === 0 && <p role="status" className="text-sm text-muted-foreground">No drinks currently available.</p>}
+              </fieldset>
+            )}
+
+            {item.canUpgrade && !fixedCombo && (
               <section className="product-custom-section">
                 <div className="product-custom-section__heading">
                   <div><span>01</span><h2>{fixedCombo ? "Included with your combo" : "Upgrade to the Beast Combo"}</h2></div>
@@ -627,6 +651,7 @@ export default function ProductDetailPage({ item: catalogueItem }: ProductDetail
                 tone={addedToCart ? "dark" : "red"}
                 fullWidth
                 onClick={addToCart}
+                disabled={fixedCombo && (!drink || drinkSoldOut(drink))}
               >
                 {addedToCart
                   ? "Added to cart"

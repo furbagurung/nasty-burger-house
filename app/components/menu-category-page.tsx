@@ -11,13 +11,14 @@ import {
 } from "../data/menu-pages";
 import { FooterUtilityLinks } from "./footer-legal-links";
 import { MondayPromotionCard, useMondayPromotionState, type MondayOffer } from "./monday-promotion-banner";
-import { mondayDealCategory } from "../data/menu-pages";
+import { getWeeklyPromotion } from "../lib/promotions/schedule";
+import { mondayDealCategory, wednesdayDealCategory } from "../data/menu-pages";
 import MenuItemMedia from "./menu-item-media";
 import MobileBottomNav from "./mobile-bottom-nav";
 import { useMenuAvailability } from "./use-menu-availability";
 
 type MenuCategoryPageProps = {
-  category: MenuPageCategory | typeof mondayDealCategory;
+  category: MenuPageCategory | typeof mondayDealCategory | typeof wednesdayDealCategory;
   items: MenuItem[];
   initialMondayOffer?: MondayOffer | null;
 };
@@ -30,10 +31,11 @@ export default function MenuCategoryPage({
   const categoryRailRef = useRef<HTMLElement | null>(null);
   const { soldOutIds } = useMenuAvailability();
   const soldOutSet = new Set(soldOutIds);
-  const { offer, loading, failed } = useMondayPromotionState(initialMondayOffer);
+  const { offer, wednesdayOffer, loading, failed } = useMondayPromotionState(initialMondayOffer);
   const isMondayDeal = category.id === "monday-deal";
-  const hasOffer = Boolean(offer);
-  const navigation = (hasOffer || isMondayDeal) ? [mondayDealCategory, ...menuNavigationCategories] : menuNavigationCategories;
+  const isWednesdayDeal = category.id === "wednesday-deal";
+  const hasOffer = Boolean(offer || wednesdayOffer);
+  const navigation = [...(offer || isMondayDeal ? [mondayDealCategory] : []), ...(wednesdayOffer || isWednesdayDeal ? [wednesdayDealCategory] : []), ...menuNavigationCategories];
 
   useLayoutEffect(() => {
     const rail = categoryRailRef.current;
@@ -128,8 +130,8 @@ export default function MenuCategoryPage({
             <h1 id="catalogue-title">{category.label}</h1>
           </div>
 
-          {!isMondayDeal && <MondayPromotionCard offer={offer} />}
-          {isMondayDeal && !loading && !offer && <div className="nb-theme-surface rounded-lg border p-4"><p className="nb-theme-text-primary">{failed ? "Could not load the Monday deal. Please refresh to try again." : "The Monday deal is currently unavailable."}</p>{!failed && <Link href="/menu/burgers" className="mt-3 inline-block underline">Browse the regular menu</Link>}</div>}
+          {!isMondayDeal && !isWednesdayDeal && <MondayPromotionCard offer={offer} />}
+          {(isMondayDeal || isWednesdayDeal) && !loading && !(isWednesdayDeal ? wednesdayOffer : offer) && <div className="nb-theme-surface rounded-lg border p-4"><p className="nb-theme-text-primary">{failed ? "Could not load the weekly deal. Please refresh to try again." : "The weekly deal is currently unavailable."}</p>{!failed && <Link href="/menu/burgers" className="mt-3 inline-block underline">Browse the regular menu</Link>}</div>}
           <div className="catalogue-product-grid catalogue-product-grid--browse">
             {items.map((item) => (
               <Link
@@ -145,7 +147,7 @@ export default function MenuCategoryPage({
                   />
                 </div>
                 <h2>{item.name}</h2>
-                {(soldOutSet.has(item.id) || (item.includedCombo && soldOutSet.has("bbq-beast"))) && <span className="inline-flex w-fit rounded-full bg-destructive/10 px-2 py-1 text-xs font-semibold text-destructive" aria-label={`${item.name} is sold out`}>Sold out</span>}
+                {(soldOutSet.has(item.id) || Boolean(getWeeklyPromotion(item.id) && soldOutSet.has(getWeeklyPromotion(item.id)!.baseItemId))) && <span className="inline-flex w-fit rounded-full bg-destructive/10 px-2 py-1 text-xs font-semibold text-destructive" aria-label={`${item.name} is sold out`}>Sold out</span>}
               </Link>
             ))}
           </div>

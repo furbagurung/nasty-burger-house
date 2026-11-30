@@ -785,3 +785,10 @@
 .nb-order-detail .nb-order-detail-total { color:var(--admin-sidebar-active,#AC3342); background:var(--admin-sidebar-selected,#F8E2E5); }
 .dark .nb-order-detail[data-side=right] { background:var(--nb-dark-surface); color:var(--nb-dark-text-primary); border-color:var(--nb-dark-border); }
 .dark .nb-order-detail .nb-order-detail-total { color:var(--nb-dark-accent); background:var(--nb-dark-hover); }
+
+/* Customer directory follows the dashboard and order detail pattern. */
+.admin-modern .nb-customers-refresh .admin-customer-table-wrap { border-radius:16px; box-shadow:none; }
+.nb-customers-refresh .admin-customer-table td { padding-block:12px; }
+.nb-customers-refresh .admin-customer-table td[data-column=name] { white-space:normal; overflow-wrap:anywhere; }
+.nb-customers-refresh .admin-customer-table td[data-column=details] { text-align:end; width:56px; }
+@media(max-width:640px) { .nb-customers-refresh .admin-customer-table :is(th,td) { padding-inline:8px; } }

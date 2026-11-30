@@ -9,7 +9,7 @@ import {
   type MenuItem,
 } from "../data/menu";
 
-import { mondayBbqPromotion } from "./promotions/schedule";
+import { mondayBbqPromotion, getWeeklyPromotion, type WeeklyPromotionId } from "./promotions/schedule";
 
 export type ModifierQuantity = {
   id: string;
@@ -17,7 +17,7 @@ export type ModifierQuantity = {
 };
 
 export type CartLine = {
-  promotionId?: typeof mondayBbqPromotion.id;
+  promotionId?: WeeklyPromotionId;
   lineId: string;
   itemId: string;
   quantity: number;
@@ -87,9 +87,8 @@ export function describeBoxBurgers(line: CartLine, item: MenuItem): string[] {
 }
 
 export function calculateLineUnitPrice(line: CartLine, item: MenuItem) {
-  if (item.id === mondayBbqPromotion.id || (line.promotionId === mondayBbqPromotion.id && item.id === mondayBbqPromotion.baseItemId && line.combo)) {
-    return mondayBbqPromotion.priceCents / 100;
-  }
+  const promotion = getWeeklyPromotion(item.id) ?? getWeeklyPromotion(line.promotionId);
+  if (promotion && (item.id === promotion.id || (item.id === promotion.baseItemId && line.combo))) return promotion.priceCents / 100;
   const modifiersTotal = line.modifiers.reduce((total, selection) => {
     const modifier = modifierChoices.find(
       (choice) => choice.id === selection.id,
@@ -267,16 +266,18 @@ function parseCartLine(value: unknown, index: number, errors: string[]) {
     return null;
   }
 
-  const promotionId = item.id === mondayBbqPromotion.id && value.promotionId === undefined ? mondayBbqPromotion.id : value.promotionId;
-  if (promotionId !== undefined && (promotionId !== mondayBbqPromotion.id ||
-      (item.id !== mondayBbqPromotion.baseItemId && item.id !== mondayBbqPromotion.id) || !value.combo || !drink ||
+  const nativePromotion = getWeeklyPromotion(item.id);
+  const promotionId = value.promotionId ?? nativePromotion?.id;
+  const promotion = getWeeklyPromotion(promotionId);
+  if ((promotionId !== undefined || nativePromotion) && (!promotion || (nativePromotion && nativePromotion.id !== promotion.id) ||
+      (item.id !== promotion.id && !(promotion.id === mondayBbqPromotion.id && item.id === promotion.baseItemId)) || !value.combo || !drink ||
       modifiers.length > 0 || bun !== "regular")) {
-    errors.push("The Monday BBQ Beast offer requires the standard combo without paid extras.");
+    errors.push("The weekly offer requires the standard combo without paid extras.");
     return null;
   }
 
   return {
-    ...(promotionId === mondayBbqPromotion.id ? { promotionId } : {}),
+    ...(promotion ? { promotionId: promotion.id } : {}),
     lineId: value.lineId,
     itemId: item.id,
     quantity: value.quantity,

@@ -45,3 +45,17 @@ test("walk-in promotion hidden when disabled, closed, or outside Monday", () => 
   assert.equal(resolveMondayWalkInPromotion(true, open, new Date("2026-11-30T13:00:00Z")).visible, false);
   assert.equal(resolveMondayWalkInPromotion(true, open, new Date(NaN)).visible, false);
 });
+
+import { getServiceStatus } from "../app/lib/service";
+import { serviceConfiguration } from "../app/data/service";
+import { applyScheduledClosures } from "../app/lib/shop-control";
+
+test("automatic shop mode accepts Monday walk-in promotion even with preview status tone", () => {
+  const hours = { opensAt: "11:30", closesAt: "21:45" };
+  const status = getServiceStatus({ ...serviceConfiguration, mode: "preview", orderHours: hours }, monday);
+  const automatic = applyScheduledClosures(status, "auto", hours, [], "2026-11-30");
+  assert.equal(automatic.statusTone, "preview");
+  assert.equal(automatic.acceptingOrders, true);
+  assert.equal(resolveMondayWalkInPromotion(true, automatic, monday).visible, true);
+  assert.equal(resolveMondayWalkInPromotion(true, applyScheduledClosures(status, "closed", hours, [], "2026-11-30"), monday).visible, false);
+});

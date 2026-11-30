@@ -88,7 +88,7 @@ function normaliseCart(value: unknown): CartLine[] {
       {
         lineId: line.lineId,
         itemId: line.itemId,
-        ...(line.promotionId === mondayBbqPromotion.id ? { promotionId: line.promotionId } : {}),
+        ...(line.promotionId === mondayBbqPromotion.id || line.itemId === mondayBbqPromotion.id ? { promotionId: mondayBbqPromotion.id } : {}),
         quantity: Math.max(1, Math.min(20, Math.floor(line.quantity))),
         combo: Boolean(line.combo),
         drink: typeof line.drink === "string" ? line.drink : undefined,

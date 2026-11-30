@@ -8,7 +8,7 @@ create table public.promotion_banners (
  enabled boolean not null default false,
  updated_at timestamptz not null default now(),
  updated_by uuid references auth.users(id) on delete set null,
- check (day <> 'Monday' or price_cents = 1899),
+ check (day not in ('Monday','Wednesday') or price_cents = 1899),
  check (day = 'Monday' or not enabled or (image_key is not null and price_cents > 0))
 );
 alter table public.promotion_banners enable row level security;
@@ -17,7 +17,7 @@ grant select, update on public.promotion_banners to service_role;
 insert into public.promotion_banners(day,headline,accent,price_cents,enabled) values
 ('Monday','BBQ Beast','Combo',1899,true),
 ('Tuesday','Tuesday','Special',0,false),
-('Wednesday','Wednesday','Special',0,false),
+('Wednesday','Peri Beast','Combo',1899,false),
 ('Thursday','Thursday','Special',0,false),
 ('Friday','Friday','Special',0,false),
 ('Saturday','Saturday','Special',0,false),

@@ -53,9 +53,9 @@ export async function readMondayOnlineEligibility(): Promise<PromotionAvailabili
 
 /** Same custom-priced checkout as the regular website menu. */
 export async function readMondayStandardCheckoutEligibility() {
-  const settings = await readPromotionSettings();
-  const enabled = process.env.NBH_MONDAY_BBQ_ENABLED === "true" && settings?.enabled === true;
-  const control = enabled ? await readShopControl() : null;
+  if (process.env.NBH_MONDAY_BBQ_ENABLED !== "true") return resolveMondayWalkInPromotion(false, { acceptingOrders: false });
+  const [settings, control] = await Promise.all([readPromotionSettings(), readShopControl()]);
+  const enabled = settings?.enabled === true;
   const now = new Date();
   const shop = resolveShopStatus(control, now);
   const status = resolveMondayWalkInPromotion(enabled, { acceptingOrders: shop.acceptingOrders }, now);

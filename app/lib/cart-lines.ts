@@ -17,6 +17,7 @@ export function cartConfigurationKey(line: CartLine): string {
 
   return JSON.stringify([
     line.itemId,
+    line.promotionId ?? null,
     Boolean(line.combo),
     line.combo ? (line.drink ?? "") : "",
     modifiers,

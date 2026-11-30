@@ -10,6 +10,7 @@ import {
   type MenuPageCategory,
 } from "../data/menu-pages";
 import { FooterUtilityLinks } from "./footer-legal-links";
+import MondayPromotionBanner from "./monday-promotion-banner";
 import MenuItemMedia from "./menu-item-media";
 import MobileBottomNav from "./mobile-bottom-nav";
 import { useMenuAvailability } from "./use-menu-availability";
@@ -120,6 +121,7 @@ export default function MenuCategoryPage({
             <h1 id="catalogue-title">{category.label}</h1>
           </div>
 
+          <MondayPromotionBanner />
           <div className="catalogue-product-grid catalogue-product-grid--browse">
             {items.map((item) => (
               <Link

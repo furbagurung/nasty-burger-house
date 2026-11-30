@@ -13,8 +13,8 @@ export default function AdminBannerEditor({initial}: {initial: BannerContent[]})
   const [working,setWorking]=useState(false);
   const row=banners.find(b=>b.day===day);
   return <div className="space-y-5">
-    <div className="nb-promotions-days" role="group" aria-label="Choose campaign weekday">{banners.map(b=><Button key={b.day} type="button" variant="outline" className="nb-promotions-day" aria-pressed={day===b.day} disabled={working} onClick={()=>setDay(b.day)}><strong>{b.day.slice(0,3)}</strong><span>{b.enabled&&<Check size={13} aria-hidden="true"/>}{b.enabled?"Enabled":"Draft"}</span></Button>)}</div>
-    {row?<Editor key={row.day} initial={row} onWorking={setWorking} onSaved={next=>setBanners(previous=>previous.map(b=>b.day===next.day?next:b))}/>:<p role="status">Campaign database setup required.</p>}</div>;
+    <div className="nb-promotions-days" role="group" aria-label="Choose campaign weekday">{banners.map(b=><Button key={b.day} type="button" variant="outline" className="nb-promotions-day" aria-pressed={day===b.day} disabled={working} onClick={()=>setDay(b.day)}><strong>{b.day.slice(0,3)}</strong><span>{b.enabled&&<Check size={13} aria-hidden="true"/>}{b.enabled?"On":"Draft"}</span></Button>)}</div>
+    {row?<Editor key={row.day} initial={row} onWorking={setWorking} onSaved={next=>setBanners(previous=>previous.map(b=>b.day===next.day?next:b))}/>:<p role="status">Setup needed.</p>}</div>;
 }
 function Editor({initial,onSaved,onWorking}:{initial:BannerContent;onSaved:(next:BannerContent)=>void;onWorking:(busy:boolean)=>void}) {
  const [headline,setHeadline]=useState(initial.headline),[accent,setAccent]=useState(initial.accent),[price,setPrice]=useState((initial.priceCents/100).toFixed(2)),[enabled,setEnabled]=useState(initial.enabled);
@@ -50,26 +50,26 @@ function Editor({initial,onSaved,onWorking}:{initial:BannerContent;onSaved:(next
      const response=await fetch("/api/admin/promotion-banners",{method:"PATCH",body:form});
      const data=await response.json();
      if(!response.ok||!data.banner)throw Error(data.error??"Save failed.");
-     onSaved(data.banner);setFile(null);setPreview(data.banner.image);setHeadline(data.banner.headline);setAccent(data.banner.accent);setFilename("");if(inputRef.current)inputRef.current.value="";setMessage("Campaign saved.");
+     onSaved(data.banner);setFile(null);setPreview(data.banner.image);setHeadline(data.banner.headline);setAccent(data.banner.accent);setFilename("");if(inputRef.current)inputRef.current.value="";setMessage("Changes saved.");
    }catch(e){setMessage(e instanceof Error?e.message:"Save failed.");}finally{setBusy(false);onWorking(false);}
  }
  return <form className="nb-promotions-editor" onSubmit={save}>
  <fieldset disabled={busy} className="min-w-0 space-y-4">
  <legend className="sr-only">Campaign content for {initial.day}</legend>
- <label className="nb-promotions-field"><span><Type size={18} aria-hidden="true"/> Headline</span><Input required maxLength={32} value={headline} onChange={e=>setHeadline(e.target.value)}/></label>
- <label className="nb-promotions-field"><span><Tag size={18} aria-hidden="true"/> Accent text</span><Input required maxLength={20} value={accent} onChange={e=>setAccent(e.target.value)}/></label>
+ <label className="nb-promotions-field"><span><Type size={18} aria-hidden="true"/> Main title</span><Input required maxLength={32} value={headline} onChange={e=>setHeadline(e.target.value)}/></label>
+ <label className="nb-promotions-field"><span><Tag size={18} aria-hidden="true"/> Second line</span><Input required maxLength={20} value={accent} onChange={e=>setAccent(e.target.value)}/></label>
  <label className="nb-promotions-field"><span><Tag size={18} aria-hidden="true"/> Price (AUD)</span><div className="relative min-w-0"><Input className={fixed?"pr-9":undefined} type="number" min="0" max="1000" step="0.01" required value={price} readOnly={fixed} onChange={e=>setPrice(e.target.value)}/>{fixed&&<LockKeyhole size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true"/>}</div></label>
- <div className="nb-promotions-field"><span><ImageIcon size={18} aria-hidden="true"/> Artwork</span><div className="nb-promotions-upload">
- <div className="nb-promotions-upload-thumb">{preview?<Image src={preview} alt="" fill unoptimized className="object-contain"/>:<ImageIcon size={22} aria-hidden="true"/>}</div><div className="flex-1 min-w-0"><p className="truncate font-medium">{filename|| (initial.image?"Current combo artwork":"No image selected")}</p><p className="text-xs text-muted-foreground">PNG or WebP · transparent</p></div>
+ <div className="nb-promotions-field"><span><ImageIcon size={18} aria-hidden="true"/> Banner image</span><div className="nb-promotions-upload">
+ <div className="nb-promotions-upload-thumb">{preview?<Image src={preview} alt="" fill unoptimized className="object-contain"/>:<ImageIcon size={22} aria-hidden="true"/>}</div><div className="flex-1 min-w-0"><p className="truncate font-medium">{filename|| (initial.image?"Current image":"No image yet")}</p><p className="text-xs text-muted-foreground">Transparent PNG or WebP</p></div>
  <Input ref={inputRef} className="sr-only" tabIndex={-1} aria-label="Upload combo artwork" type="file" accept="image/png,image/webp" onChange={e=>void selectImage(e.target.files?.[0])}/>
  <Button type="button" variant="outline" onClick={()=>inputRef.current?.click()} className="min-h-11 shrink-0"><Upload size={15}/>{preview?"Change":"Upload"}</Button>
  </div></div>
- <div className="flex items-start gap-3 pt-2"><Switch className="nb-promotions-switch mt-1" aria-label="Enable scheduled banner" checked={enabled} onCheckedChange={setEnabled}/><div><p className="font-semibold">Enable Banner</p><p className="text-sm text-muted-foreground">Show this promotional banner on {initial.day}.</p></div></div>
- <p className="text-xs text-muted-foreground">{initial.day==="Monday"?"Fixed checkout price. The campaign preference above controls Monday ordering.":initial.day==="Wednesday"?"Fixed checkout price. Upload artwork and enable to activate Wednesday ordering during trading hours.":"Advertising only. Online checkout is not configured for this day."}</p>
- <div className="flex flex-wrap items-center gap-3 border-t pt-4"><Button className="nb-promotions-primary min-h-11" disabled={busy||!dirty} type="submit"><Save size={17}/>{busy?"Working…":"Save Campaign"}</Button>{dirty&&!busy&&<span className="text-xs text-muted-foreground">Unsaved changes</span>}{message&&<p role="status" className="text-sm">{message}</p>}</div>
+ <div className="flex items-start gap-3 pt-2"><Switch className="nb-promotions-switch mt-1" aria-label="Enable scheduled banner" checked={enabled} onCheckedChange={setEnabled}/><div><p className="font-semibold">Show Banner</p><p className="text-sm text-muted-foreground">Show on {initial.day}.</p></div></div>
+ <p className="text-xs text-muted-foreground">{initial.day==="Monday"?"Fixed price. Use Offer Control for Monday orders.":initial.day==="Wednesday"?"Fixed price. Add an image and turn on to allow Wednesday orders.":"Banner only. No online offer orders."}</p>
+ <div className="flex flex-wrap items-center gap-3 border-t pt-4"><Button className="nb-promotions-primary min-h-11" disabled={busy||!dirty} type="submit"><Save size={17}/>{busy?"Saving…":"Save Changes"}</Button>{dirty&&!busy&&<span className="text-xs text-muted-foreground">Unsaved changes</span>}{message&&<p role="status" className="text-sm">{message}</p>}</div>
  </fieldset>
- <div className="nb-promotions-preview space-y-3"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="flex items-center gap-2 font-bold"><Eye size={21} aria-hidden="true"/> Live Preview</h3><span className="nb-promotions-price"><CalendarDays size={15} aria-hidden="true"/>{initial.day} Only</span></div>
+ <div className="nb-promotions-preview space-y-3"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="flex items-center gap-2 font-bold"><Eye size={21} aria-hidden="true"/> Preview</h3><span className="nb-promotions-price"><CalendarDays size={15} aria-hidden="true"/>{initial.day} Only</span></div>
  <div className="nb-promo-banner nb-promotions-preview-art"><div className="min-w-0 space-y-2"><span className="nb-promo-day inline-flex rounded-md px-2.5 py-1 text-xs font-bold">{initial.day} Only</span><p className="nb-promotions-preview-title">{headline||"Headline"}</p><p className="font-semibold">{accent}</p><p className="nb-promotions-preview-price">{campaignPrice(Math.round(Number(price)*100))}</p></div><div className="relative self-stretch min-h-28">{preview?<Image src={preview} unoptimized alt="Combo artwork preview" fill className="object-contain"/>:<div className="flex h-full items-center justify-center text-white"><ImageIcon size={40} aria-label="Artwork not uploaded"/></div>}</div></div>
- <p className="text-xs text-muted-foreground">Content preview uses Inter. The customer banner retains its metallic brand typography.</p></div>
+ <p className="text-xs text-muted-foreground">Live banner uses brand text.</p></div>
  </form>;
 }

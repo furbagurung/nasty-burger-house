@@ -25,7 +25,7 @@ jobs:
       - name: Generate Next.js route types
         run: npx next typegen
       - run: npx tsc --noEmit
-      - run: npx eslint app/lib/promotions app/lib/order.ts app/lib/order-dispatch.ts app/api/promotions app/api/orders 'app/admin/(workspace)/promotions'
+      - run: npx eslint app/lib/promotions app/lib/order.ts app/lib/order-dispatch.ts app/api/promotions app/api/orders app/api/admin/promotions app/components/monday-promotion-banner.tsx app/components/menu-category-page.tsx app/components/admin-promotion-control.tsx app/menu/monday-deal app/lib/cart-lines.ts 'app/admin/(workspace)/promotions'
       - name: Compile promotion tests as CommonJS
         run: |
           mkdir -p .promotion-test-build

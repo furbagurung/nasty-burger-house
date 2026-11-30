@@ -82,7 +82,7 @@ export function MondayPromotionCard({ offer, configure = false }: { offer: Offer
             {configure && offer.purchasable ? <>
               <fieldset className="space-y-2" disabled={!offer.purchasable || busy}>
                 <legend className="text-sm font-semibold">Choose your drink</legend>
-                {choices.map(name => <label key={name} className="flex min-h-11 items-center gap-3 rounded-md border px-3 text-sm"><input type="radio" name="monday-drink" value={name} checked={drink === name} onChange={() => setDrink(name)} />{name}</label>)}
+                <div className="choice-grid">{choices.map(name => <button key={name} type="button" className={drink === name ? "is-selected" : ""} aria-pressed={drink === name} onClick={() => { setDrink(name); setError(""); }}>{name}</button>)}</div>
               </fieldset>
               <QuantityStepper label="Combo quantity" value={quantity} min={1} max={20} disabled={!offer.purchasable || busy} onChange={setQuantity} />
               <Button disabled={!canAdd || busy} onClick={addToCart} className="min-h-11">Add to cart · {new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD" }).format(offer.priceCents * quantity / 100)}</Button>

@@ -67,18 +67,18 @@ export function MondayPromotionCard({ offer }: { offer: Offer | null }) {
 function CompactMondayOffer({ purchasable, pending = false }: { purchasable: boolean; pending?: boolean }) {
   return (
     <section aria-label="Monday deal" className="mx-auto w-full max-w-6xl px-3 py-2 sm:px-6">
-      <Card className="nb-theme-surface gap-0 overflow-hidden p-0">
-        <Link href="/product/monday-bbq-beast" className="grid min-h-28 grid-cols-[36%_1fr] items-center gap-3 rounded-xl p-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] sm:grid-cols-[160px_1fr_auto] sm:gap-5 sm:p-3">
-          <span className="relative h-24 overflow-hidden rounded-lg bg-white sm:h-28">
-            <Image src={product.image!} alt="" fill sizes="(max-width: 640px) 128px, 160px" className="object-contain" />
+      <Card className="overflow-hidden gap-0 rounded-2xl border border-border bg-card p-0 shadow-none">
+        <Link href="/product/monday-bbq-beast" className="grid min-h-36 grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] items-center overflow-hidden rounded-2xl bg-gradient-to-br from-primary/15 via-card to-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-ring sm:min-h-44 sm:grid-cols-[minmax(0,1fr)_minmax(0,0.65fr)]">
+          <span className="relative z-10 flex min-w-0 flex-col items-start gap-1 py-3 pl-4 pr-1 sm:gap-1.5 sm:py-4 sm:pl-7">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-foreground">Monday only</span>
+            <span className="text-base font-extrabold leading-tight text-foreground sm:text-2xl">BBQ Beast Combo</span>
+            <span className="text-xs leading-snug text-muted-foreground sm:text-sm">Burger + fries + drink</span>
+            <span className="text-2xl font-extrabold leading-none tabular-nums text-foreground sm:text-3xl">{price}</span>
+            <span className="mt-1 inline-flex min-h-9 items-center rounded-full bg-foreground px-3 py-2 text-xs font-semibold leading-tight text-background sm:px-4 sm:text-sm">{pending ? "View deal" : purchasable ? "Order now" : "View offer"} <span aria-hidden="true" className="ml-1.5">→</span></span>
           </span>
-          <span className="min-w-0 space-y-1">
-            <span className="block text-xs font-semibold uppercase tracking-wide nb-theme-text-secondary">Monday only</span>
-            <span className="block text-sm font-bold leading-tight nb-theme-text-primary sm:text-lg">BBQ Beast Combo</span>
-            <span className="block text-xs nb-theme-text-secondary">Burger + fries + drink</span>
-            <span className="block text-xl font-bold tabular-nums nb-theme-text-primary sm:text-2xl">{price}</span>
+          <span className="relative h-full min-h-36 overflow-hidden sm:min-h-44">
+            <Image src={product.image!} alt="" fill sizes="(max-width: 640px) 45vw, 420px" className="object-contain object-center mix-blend-multiply dark:mix-blend-normal dark:rounded-xl dark:bg-white" />
           </span>
-          <span className="col-start-2 text-xs font-semibold text-foreground sm:col-start-3 sm:row-start-1 sm:pr-3">{pending ? "Check availability →" : purchasable ? "Order now →" : "View offer →"}</span>
         </Link>
       </Card>
     </section>

@@ -176,11 +176,6 @@ export default function AdminShopControl() {
         </DropdownMenu>
         {manual && <div className="admin-shop-control__status-reset"><Button disabled={toggleDisabled} variant="outline" onClick={() => setConfirm("resume")}><Play size={16} aria-hidden="true" />Resume regular hours</Button></div>}
       </Card>
-      {(confirm === "close-today" || confirm === "reopen-active" || confirm === "reopen-now" || confirm === "force-open") && saved && <Card className="admin-shop-control__block admin-shop-control__quick-confirm" role="group" aria-label="Confirm shop status">
-        <h2>{confirm === "close-today" ? "Close for today?" : confirm === "reopen-active" ? "End the current closure?" : confirm === "force-open" ? "Open outside opening hours?" : "Resume regular hours?"}</h2>
-        <p>{confirm === "close-today" ? "Orders stop today. Any planned closures still apply." : confirm === "reopen-active" ? "This ends all remaining days of this closure." : confirm === "force-open" ? "Stays open until you resume regular hours." : "Opens during regular hours."}</p>
-        <div className="admin-shop-control__actions"><Button disabled={saving} onClick={confirmAvailability}>{confirm === "close-today" ? "Close for today" : confirm === "force-open" ? "Open manually" : "Resume regular hours"}</Button><Button disabled={saving} variant="outline" onClick={() => setConfirm(null)}>Cancel</Button></div>
-      </Card>}
       <div className="nb-shop-summary" aria-label="Shop overview">
         <Card><h3><Clock3 size={19}/>Today’s hours</h3><div className="nb-shop-summary-value">{saved ? formatShopClock(saved.hours.opensAt)+" – "+formatShopClock(saved.hours.closesAt):"—"}</div></Card>
         <Card><h3><CalendarDays size={19}/>Weekly hours</h3><div className="nb-shop-summary-value">Every day</div></Card>
@@ -255,8 +250,22 @@ export default function AdminShopControl() {
           </form>
         </SheetContent>
       </Sheet>
-      {confirm && !["close-today", "reopen-active", "reopen-now", "force-open"].includes(confirm) && saved && <Card className="admin-shop-control__block" role="group" aria-label="Confirm change"><h2>{confirm === "resume" ? "Resume regular hours?" : confirm === "force-open" ? "Open outside trading hours?" : confirm === "force-closed" ? "Close until further notice?" : "Cancel this closure?"}</h2><p>{confirm.startsWith("force-") ? "Stays active until regular hours resume." : "Returns to regular hours."}</p><div className="admin-shop-control__actions"><Button disabled={saving} onClick={confirmAvailability}>Confirm</Button><Button variant="outline" disabled={saving} onClick={() => setConfirm(null)}>Cancel</Button></div></Card>}
-      {error && panel === null && <><p className="admin-shop-control__error" role="alert"><CircleAlert size={16} aria-hidden="true" />{error}</p><Button variant="outline" disabled={saving || loading} onClick={() => { setPanel(null); setConfirm(null); setLoading(true); void load(); }}>Reload status</Button></>}
+      <Sheet open={!!confirm && !!saved} onOpenChange={open=>{if(!open&&!saving)setConfirm(null);}}>
+        <SheetContent side="right" showCloseButton={!saving} className="nb-shop-hours-modal motion-reduce:transition-none" overlayClassName="bg-black/40">
+          <SheetHeader className="pr-12">
+            <SheetTitle className="flex items-center gap-2 text-lg"><Store size={20} aria-hidden="true"/>{confirm==="close-today"?"Close for today?":confirm==="reopen-active"?"End the current closure?":confirm==="force-open"?"Open outside opening hours?":confirm==="force-closed"?"Close until further notice?":confirm==="resume"||confirm==="reopen-now"?"Resume regular hours?":"Cancel this closure?"}</SheetTitle>
+            <SheetDescription>{confirm==="close-today"?"Orders stop today. Any planned closures still apply.":confirm==="reopen-active"?"This ends all remaining days of this closure. Regular hours resume.":confirm==="force-open"?"Stays open until you resume regular hours.":confirm==="force-closed"?"Ordering stays closed until you resume regular hours.":confirm==="resume"||confirm==="reopen-now"?"Orders are accepted during regular hours only.":"Regular hours apply outside any remaining closures."}</SheetDescription>
+          </SheetHeader>
+          <div className="space-y-4 px-4 pb-4">
+            {error&&<p role="alert" className="text-sm text-destructive">{error}</p>}
+            <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
+              <Button type="button" variant="outline" disabled={saving} onClick={()=>setConfirm(null)}>Cancel</Button>
+              <Button type="button" className="nb-shop-hours-save" disabled={saving||!saved||!confirm} onClick={confirmAvailability}>{saving?"Saving…":confirm==="close-today"?"Close for today":confirm==="force-open"?"Open manually":confirm==="force-closed"?"Close shop":confirm==="reopen-active"?"End closure":confirm==="resume"||confirm==="reopen-now"?"Resume regular hours":"Cancel closure"}</Button>
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
+      {error && panel === null && !confirm && <><p className="admin-shop-control__error" role="alert"><CircleAlert size={16} aria-hidden="true" />{error}</p><Button variant="outline" disabled={saving || loading} onClick={() => { setPanel(null); setConfirm(null); setLoading(true); void load(); }}>Reload status</Button></>}
       <p className="admin-shop-control__feedback" role="status">{saving ? "Saving…" : message}</p>
     </section>
   );

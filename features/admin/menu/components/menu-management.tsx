@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
@@ -11,7 +11,9 @@ import {
   Package,
   Search,
   X,
+  Utensils,
 } from "lucide-react";
+import AdminOfferTip from "@/app/components/admin-offer-tip";
 import { menuItems } from "@/app/data/menu";
 import { menuPageCategories } from "@/app/data/menu-pages";
 import { AdminMetricCard } from "@/components/admin/shared/admin-metric-card";
@@ -20,7 +22,6 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -105,6 +106,7 @@ export function AdminMenuManagement({
   reason?: AvailabilityError;
 }) {
   const [soldOutIds, setSoldOutIds] = useState(initialSoldOutIds);
+  const [previousInitialSoldOutIds, setPreviousInitialSoldOutIds] = useState(initialSoldOutIds);
   const [view, setView] = useState<MenuView>("grid");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"all" | (typeof menuItems)[number]["category"]>("all");
@@ -117,7 +119,11 @@ export function AdminMenuManagement({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  useEffect(() => setSoldOutIds(initialSoldOutIds), [initialSoldOutIds]);
+  // Reconcile a new server snapshot before rendering children, not in an effect.
+  if (initialSoldOutIds !== previousInitialSoldOutIds) {
+    setPreviousInitialSoldOutIds(initialSoldOutIds);
+    setSoldOutIds(initialSoldOutIds);
+  }
 
   const soldOutSet = useMemo(() => new Set(soldOutIds), [soldOutIds]);
   const soldOutCount = menuItems.filter((item) => soldOutSet.has(item.id)).length;
@@ -216,12 +222,9 @@ export function AdminMenuManagement({
   }
 
   return (
-    <div className="admin-menu-page">
+    <div className="admin-menu-page nb-dashboard nb-menu-refresh">
       <header className="admin-menu-intro">
-        <div>
-          <h2>Menu management</h2>
-          <p>Manage item availability.</p>
-        </div>
+        <div className="flex items-center gap-3"><span className="nb-dashboard-heading-icon"><Utensils size={24} aria-hidden="true"/></span><div><h2>Menu management</h2><p className="flex items-center gap-1">Manage item availability <AdminOfferTip text="Switch products on or off for online ordering. Prices are read-only catalogue prices. Weekly offers also depend on their schedule and base product availability."/></p></div></div>
         <Badge variant="outline" className="admin-menu-total-pill">
           <Package size={14} aria-hidden="true" />
           {menuItems.length} products
@@ -293,7 +296,6 @@ export function AdminMenuManagement({
       <Card size="sm" className="admin-menu-filter-card">
         <CardHeader>
           <CardTitle>Products</CardTitle>
-          <CardDescription>Search and update availability.</CardDescription>
         </CardHeader>
         <CardContent className="admin-menu-filter-fields">
           <div className="admin-menu-field admin-menu-search">
@@ -374,6 +376,10 @@ export function AdminMenuManagement({
         </CardContent>
       </Card>
 
+      <div className="nb-menu-categories" role="group" aria-label="Quick category filters">
+        <Button type="button" variant={category==="all"?"default":"outline"} aria-pressed={category==="all"} onClick={()=>setCategory("all")}>All</Button>
+        {categories.map(id=><Button key={id} type="button" variant={category===id?"default":"outline"} aria-pressed={category===id} onClick={()=>setCategory(id)}>{categoryLabels.get(id)??id}</Button>)}
+      </div>
       <Tabs
         className="admin-menu-tabs"
         value={view}
@@ -420,7 +426,7 @@ export function AdminMenuManagement({
               {visibleItems.map((item) => {
                 const soldOut = soldOutSet.has(item.id);
                 return (
-                  <Card key={item.id} size="sm" className="admin-menu-product" data-status={soldOut ? "sold-out" : "available"}>
+                  <Card key={item.id} size="sm" className="admin-menu-product" data-status={!ready ? "unknown" : soldOut ? "sold-out" : "available"}>
                     <CardContent>
                       <div className="admin-menu-product-image">
                         <Image
@@ -466,7 +472,6 @@ export function AdminMenuManagement({
                             </div>
                             <div>
                               <strong>{item.name}</strong>
-                              <span>{item.id}</span>
                             </div>
                           </div>
                         </TableCell>

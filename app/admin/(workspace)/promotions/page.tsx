@@ -1,3 +1,6 @@
+import AdminBannerEditor from "@/app/components/admin-banner-editor";
+import { readBanner } from "@/app/lib/promotions/banner-settings";
+import { campaignDays, type BannerContent } from "@/app/lib/promotions/banner-content";
 import AdminPromotionControl from "@/app/components/admin-promotion-control";
 import { readPromotionSettings } from "@/app/lib/promotions/settings";
 import { redirect } from "next/navigation";
@@ -12,6 +15,7 @@ export default async function AdminPromotionsPage() {
   const auth = await verifyAdmin();
   if (!auth.ok) redirect("/admin/login?return=/admin/promotions");
   const [status, settings] = await Promise.all([readMondayStandardCheckoutEligibility(), readPromotionSettings()]);
+  const banners = (await Promise.all(campaignDays.map(readBanner))).filter((b): b is BannerContent => b !== null);
   const labels = {
     active: "Scheduled and eligible",
     disabled: "Disabled",
@@ -37,7 +41,7 @@ export default async function AdminPromotionsPage() {
           </div>
           <dl className="grid gap-3 sm:grid-cols-2">
             <div><dt className="text-sm text-muted-foreground">Schedule status</dt><dd>{labels[status.reason]}</dd></div>
-            <div><dt className="text-sm text-muted-foreground">Online checkout</dt><dd>{status.purchasable ? "Available" : "Unavailable"}</dd></div>
+            <div><dt className="text-sm text-muted-foreground">Promotion eligibility</dt><dd>{status.visible ? "Visible on scheduled day" : "Not visible"}</dd></div><div><dt className="text-sm text-muted-foreground">Online checkout</dt><dd>{status.purchasable ? "Available" : "Unavailable"}</dd></div>
             <div><dt className="text-sm text-muted-foreground">Trading hours</dt><dd>Follow shop settings</dd></div>
             <div><dt className="text-sm text-muted-foreground">Drip Points</dt><dd>Normal earning rules</dd></div>
           </dl>
@@ -45,6 +49,7 @@ export default async function AdminPromotionsPage() {
           <p className="rounded-md border p-3 text-sm">The offer uses the standard website checkout. New promotional orders are accepted only on Monday during trading hours. Existing Square payment links can be paid later.</p>
         </CardContent>
       </Card>
+      <Card className="nb-theme-surface"><CardContent className="space-y-4"><h2 className="text-lg font-semibold">Weekly banner editor</h2><p className="text-sm text-muted-foreground">Prepare each day separately. Changes publish on the selected Sydney weekday when enabled.</p><AdminBannerEditor initial={banners}/></CardContent></Card>
     </main>
   );
 }

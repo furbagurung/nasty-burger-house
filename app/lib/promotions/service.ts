@@ -6,7 +6,7 @@ import { readShopControl, resolveShopStatus } from "../shop-status";
 import { getSquareConfig, squareRequest } from "../square/api";
 import { mondayBbqPromotion, resolveMondayBbqPromotion } from "./schedule";
 
-import { mondayBbqSquareItemId, resolveMondayBbqVariation, type CatalogObject } from "./catalogue";
+import { mondayBbqSquareItemId, resolveMondayBbqVariation, resolveMondayDrinkModifiers, type CatalogObject } from "./catalogue";
 
 /** Read-only verification. Never create or modify Square catalogue objects here. */
 export async function readMondayBbqPromotion() {
@@ -29,16 +29,17 @@ export async function readMondayBbqPromotion() {
       return resolveMondayBbqPromotion(config, { acceptingOrders: false }, now);
     }
     const [response, control] = await Promise.all([
-      squareRequest<{ object?: CatalogObject }>(
-        "/v2/catalog/object/" + encodeURIComponent(mondayBbqSquareItemId),
+      squareRequest<{ object?: CatalogObject; related_objects?: CatalogObject[] }>(
+        "/v2/catalog/object/" + encodeURIComponent(mondayBbqSquareItemId) + "?include_related_objects=true",
       ),
       readShopControl(),
     ]);
     const verifiedVariationId = resolveMondayBbqVariation(response.object, mondayBbqSquareItemId, square.locationId, preferredId);
+    const drinkModifiers = response.object ? resolveMondayDrinkModifiers(response.object, response.related_objects ?? [], square.locationId, adultDrinkChoices) : null;
     const checkedAt = new Date();
     const shop = resolveShopStatus(control, checkedAt);
     return resolveMondayBbqPromotion(
-      { ...config, squareVariationId: verifiedVariationId, catalogueVerified: Boolean(verifiedVariationId) },
+      { ...config, squareVariationId: verifiedVariationId, catalogueVerified: Boolean(verifiedVariationId && drinkModifiers) },
       { acceptingOrders: shop.acceptingOrders && shop.statusTone === "open" },
       checkedAt,
     );

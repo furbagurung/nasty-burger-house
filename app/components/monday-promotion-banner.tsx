@@ -9,7 +9,7 @@ import { mondayBbqPromotion, wednesdayPeriPromotion } from "../lib/promotions/sc
 
 type Offer = { id: string; name: string; priceCents: number; purchasable: boolean };
 export type MondayOffer = Offer;
-type Snapshot = { offer: Offer | null; loading: boolean; failed: boolean; banner?: BannerContent | null; bannerConfigured?: boolean; wednesdayOffer?: Offer | null };
+type Snapshot = { offer: Offer | null; loading: boolean; failed: boolean; banner?: BannerContent | null; bannerConfigured?: boolean; wednesdayOffer?: Offer | null; productImages?: Record<string,string|null> };
 const initial: Snapshot = { offer: null, loading: true, failed: false };
 let snapshot = initial;
 let checkedAt = 0;
@@ -29,7 +29,7 @@ function refresh(force = false) {
       const data = await response.json();
       if (!Array.isArray(data.promotions)) throw new Error("Invalid promotion response");
       const offer = data.promotions.find((entry: Offer) => entry.id === mondayBbqPromotion.id) ?? null;
-      snapshot = { offer, loading: false, failed: false, banner: data.banner ?? null, bannerConfigured: data.bannerConfigured === true, wednesdayOffer: data.promotions.find((entry: Offer) => entry.id === wednesdayPeriPromotion.id) ?? null };
+      snapshot = { offer, loading: false, failed: false, banner: data.banner ?? null, bannerConfigured: data.bannerConfigured === true, productImages: data.productImages, wednesdayOffer: data.promotions.find((entry: Offer) => entry.id === wednesdayPeriPromotion.id) ?? null };
       checkedAt = Date.now();
     } catch {
       snapshot = { offer: null, loading: false, failed: true };
@@ -51,7 +51,7 @@ export function useMondayPromotionState(initialOffer?: Offer | null, enabled = t
     document.addEventListener("visibilitychange", onFocus);
     return () => { window.clearInterval(interval); window.removeEventListener("focus", onFocus); document.removeEventListener("visibilitychange", onFocus); };
   }, [enabled]);
-  return state === initial && initialOffer !== undefined ? { offer: initialOffer, loading: false, failed: false, banner: undefined, bannerConfigured: false } : state;
+  return state === initial && initialOffer !== undefined ? { offer: initialOffer, loading: false, failed: false, banner: undefined, bannerConfigured: false, productImages: undefined, wednesdayOffer: undefined } : state;
 }
 
 export function useMondayPromotion() { return useMondayPromotionState().offer; }

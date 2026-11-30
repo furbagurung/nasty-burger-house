@@ -173,12 +173,13 @@ export async function POST(request: Request) {
   }
 
   // Revalidate promotional eligibility on the server, including stale carts.
-  // The hosted-payment lock remains mandatory until payment expiry is enforceable.
+  // Existing links created on Monday may be paid later.
   if (validation.order.cart.some((line) => line.promotionId !== undefined)) {
     const eligibility = await readMondayOnlineEligibility();
     const rejection = mondayCheckoutRejection(eligibility, Boolean(eligibility.mapping));
-    return Response.json(
-      { ok: false, errors: [rejection ?? "Promotional checkout is locked."] },
+    if (rewardTierId) return Response.json({ ok: false, errors: ["Rewards cannot be redeemed together with this offer."] }, { status: 409 });
+    if (rejection) return Response.json(
+      { ok: false, errors: [rejection] },
       { status: 409, headers: { "Cache-Control": "no-store" } },
     );
   }

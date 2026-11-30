@@ -170,6 +170,14 @@ export async function POST(request: Request) {
     });
   }
 
+  // Promotion checkout remains locked until Square link expiry and catalogue mapping are verified.
+  if (validation.order.cart.some((line) => line.promotionId !== undefined)) {
+    return Response.json(
+      { ok: false, errors: ["The Monday BBQ Beast offer is not available for online checkout yet. Please update your cart."] },
+      { status: 409, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
   // Verify live availability immediately before any Square customer/payment
   // side effects. Reject sold-out items even from older stored carts.
   const availability = await readMenuAvailability();

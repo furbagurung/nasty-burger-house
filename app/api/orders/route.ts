@@ -3,8 +3,8 @@ import { emailBelongsToAuthenticatedAccount } from "../../lib/account-email-alia
 import { reportAdminError } from "../../lib/error-monitoring";
 import { consumeRateLimit, requestIp } from "../../lib/rate-limit";
 import { validateOrderPayload } from "../../lib/order";
-import { readMondayStandardCheckoutEligibility } from "../../lib/promotions/service";
-import { mondayCheckoutRejection } from "../../lib/promotions/schedule";
+import { readWeeklyEligibility } from "../../lib/promotions/service";
+import { weeklyCheckoutRejection } from "../../lib/promotions/schedule";
 import { readMenuAvailability, findSoldOutOrderItems } from "../../lib/menu-availability";
 import {
   createOrderDispatchPayload,
@@ -174,9 +174,9 @@ export async function POST(request: Request) {
 
   // Revalidate promotional eligibility on the server, including stale carts.
   // Existing links created on Monday may be paid later.
-  if (validation.order.cart.some((line) => line.promotionId !== undefined)) {
-    const eligibility = await readMondayStandardCheckoutEligibility();
-    const rejection = mondayCheckoutRejection(eligibility, eligibility.purchasable);
+  for (const promotionId of new Set(validation.order.cart.flatMap(line => line.promotionId ? [line.promotionId] : []))) {
+    const eligibility = await readWeeklyEligibility(promotionId);
+    const rejection = weeklyCheckoutRejection(promotionId, eligibility);
     if (rewardTierId) return Response.json({ ok: false, errors: ["Rewards cannot be redeemed together with this offer."] }, { status: 409 });
     if (rejection) return Response.json(
       { ok: false, errors: [rejection] },

@@ -1,4 +1,5 @@
 "use client";
+import { getWeeklyPromotion } from "../lib/promotions/schedule";
 
 import { ChevronDown, Trash2 } from "lucide-react";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
@@ -43,7 +44,7 @@ function normaliseCart(value: unknown): CartLine[] {
       {
         lineId: line.lineId,
         itemId: line.itemId,
-        ...(line.promotionId === "monday-bbq-beast" || line.itemId === "monday-bbq-beast" ? { promotionId: "monday-bbq-beast" as const } : {}),
+        ...(getWeeklyPromotion(line.itemId) ?? getWeeklyPromotion(line.promotionId) ? { promotionId: (getWeeklyPromotion(line.itemId) ?? getWeeklyPromotion(line.promotionId))!.id } : {}),
         quantity: Math.max(1, Math.min(20, Math.floor(line.quantity))),
         combo: Boolean(line.combo),
         drink: typeof line.drink === "string" ? line.drink : undefined,

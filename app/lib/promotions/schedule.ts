@@ -63,3 +63,17 @@ export function mondayCheckoutRejection(availability: PromotionAvailability, map
   if (!availability.purchasable || !mappingVerified) return "The Monday deal cannot be verified right now. Please update your cart.";
   return null;
 }
+
+export const wednesdayPeriPromotion = { id:"wednesday-peri-beast", baseItemId:"peri-beast", name:"Wednesday Peri Beast Combo", priceCents:1899, timezone:"Australia/Sydney", weekday:"Wed", earnsLoyalty:true } as const;
+export type WeeklyPromotionId = typeof mondayBbqPromotion.id | typeof wednesdayPeriPromotion.id;
+export function getWeeklyPromotion(id: unknown) { return id === mondayBbqPromotion.id ? mondayBbqPromotion : id === wednesdayPeriPromotion.id ? wednesdayPeriPromotion : undefined; }
+export function resolveWednesdayPromotion(enabled:boolean, shop:{acceptingOrders:boolean}, now = new Date()): PromotionAvailability {
+ if(!enabled) return {visible:false,purchasable:false,reason:"disabled"};
+ if(!Number.isFinite(now.getTime())) return {visible:false,purchasable:false,reason:"invalid-time"};
+ if(new Intl.DateTimeFormat("en-AU",{timeZone:wednesdayPeriPromotion.timezone,weekday:"short"}).format(now)!=="Wed") return {visible:false,purchasable:false,reason:"scheduled"};
+ return shop.acceptingOrders ? {visible:true,purchasable:false,reason:"active"} : {visible:true,purchasable:false,reason:"shop-closed"};
+}
+export function weeklyCheckoutRejection(id:WeeklyPromotionId, availability:PromotionAvailability) {
+ if(id===mondayBbqPromotion.id) return mondayCheckoutRejection(availability,availability.purchasable);
+ return availability.purchasable ? null : availability.reason==="shop-closed" ? "The shop is closed. Please update your cart." : "The Wednesday Peri Beast offer is not available. Please update your cart.";
+}

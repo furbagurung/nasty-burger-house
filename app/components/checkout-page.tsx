@@ -15,7 +15,7 @@ import {
 } from "../lib/order";
 import { type ServiceStatus } from "../lib/service";
 import { useServiceStatus, fetchServiceStatus } from "./use-service-status";
-import { mondayBbqPromotion } from "../lib/promotions/schedule";
+import { getWeeklyPromotion } from "../lib/promotions/schedule";
 import { mergeIdenticalCartLines } from "../lib/cart-lines";
 import { clearCheckoutRequestId, getCheckoutRequestId, type CheckoutAttempt } from "../lib/checkout-attempt";
 import ButtonWithIcon from "@/components/ui/button-witn-icon";
@@ -88,7 +88,7 @@ function normaliseCart(value: unknown): CartLine[] {
       {
         lineId: line.lineId,
         itemId: line.itemId,
-        ...(line.promotionId === mondayBbqPromotion.id || line.itemId === mondayBbqPromotion.id ? { promotionId: mondayBbqPromotion.id } : {}),
+        ...(getWeeklyPromotion(line.itemId) ?? getWeeklyPromotion(line.promotionId) ? { promotionId: (getWeeklyPromotion(line.itemId) ?? getWeeklyPromotion(line.promotionId))!.id } : {}),
         quantity: Math.max(1, Math.min(20, Math.floor(line.quantity))),
         combo: Boolean(line.combo),
         drink: typeof line.drink === "string" ? line.drink : undefined,
@@ -613,7 +613,7 @@ export default function CheckoutPage({ serviceStatus: initialServiceStatus }: Ch
                   return (
                     <div key={line.lineId}>
                       <span>
-                         {line.quantity}× {line.promotionId === mondayBbqPromotion.id ? mondayBbqPromotion.name : item.name}
+                         {line.quantity}× {getWeeklyPromotion(line.promotionId)?.name ?? item.name}
                          {line.combo && line.drink && <small className="block text-xs text-muted-foreground">Drink: {line.drink}</small>}
                          {(item.boxConfig || item.category === "burgers" || item.id === "monster-cheese") && (
                            <small className="block text-xs text-muted-foreground">

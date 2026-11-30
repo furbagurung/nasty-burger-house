@@ -162,7 +162,7 @@ export default function AdminShopControl() {
           {available && manual && <p>Manual control</p>}
         </div>
         <div className="admin-shop-control__switch-wrap">
-          <Label htmlFor="shop-availability-switch">Manual open/close <AdminOfferTip text="Changes require confirmation. Scheduled closures take priority."/></Label>
+          <div className="flex items-center gap-1"><Label htmlFor="shop-availability-switch">{available ? (isOpen ? "Open" : "Closed") : "Unavailable"}</Label><AdminOfferTip text="Manual open/close requires confirmation. Scheduled closures take priority."/></div>
           <Switch id="shop-availability-switch" aria-label="Online ordering availability" checked={isOpen} disabled={toggleDisabled} onCheckedChange={changeAvailability} />
         </div>
         <DropdownMenu>

@@ -23,7 +23,7 @@ export default function AdminPromotionControl({ initial }: { initial: Settings |
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Unable to save settings.");
       setSettings({ enabled: data.enabled, updatedAt: data.updatedAt });
-      setMessage("Campaign preference saved.");
+      setMessage("Saved.");
       router.refresh();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to save settings.");
@@ -31,9 +31,9 @@ export default function AdminPromotionControl({ initial }: { initial: Settings |
   }
   return (
  <div className="nb-promotions-preference">
- <div className="flex items-start gap-3"><span className="nb-promotions-section-icon"><Radio size={24} aria-hidden="true"/></span><div className="flex-1 min-w-0"><h2 className="text-lg font-bold">Campaign Preference</h2><p className="text-sm text-muted-foreground">Control Monday offer ordering.</p></div><Switch className="nb-promotions-switch" aria-label="Enable Monday offer ordering" checked={settings?.enabled??false} disabled={!settings||busy} onCheckedChange={()=>void toggle()}/></div>
- <p className="nb-promotions-state" data-enabled={settings?.enabled===true}><CheckCircle2 size={18} aria-hidden="true"/>{busy?"Saving…":settings?settings.enabled?"Campaign is enabled":"Campaign is disabled":"Database setup required"}</p>
- <p className="text-xs text-muted-foreground">Ordering follows shop hours. Banner visibility is managed below.</p>
+ <div className="flex items-start gap-3"><span className="nb-promotions-section-icon"><Radio size={24} aria-hidden="true"/></span><div className="flex-1 min-w-0"><h2 className="text-lg font-bold">Offer Control</h2><p className="text-sm text-muted-foreground">Monday orders</p></div><Switch className="nb-promotions-switch" aria-label="Enable Monday offer ordering" checked={settings?.enabled??false} disabled={!settings||busy} onCheckedChange={()=>void toggle()}/></div>
+ <p className="nb-promotions-state" data-enabled={settings?.enabled===true}><CheckCircle2 size={18} aria-hidden="true"/>{busy?"Saving…":settings?settings.enabled?"Offer is on":"Offer is off":"Setup needed"}</p>
+ <p className="text-xs text-muted-foreground">Orders follow shop hours.</p>
  {message&&<p role="status" className="text-sm">{message}</p>}
  </div>);
 }

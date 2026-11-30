@@ -9,7 +9,9 @@ export type CatalogObject = {
   present_at_all_locations?: boolean;
   present_at_location_ids?: string[];
   absent_at_location_ids?: string[];
-  item_data?: { name?: string; variations?: CatalogObject[] };
+  item_data?: { name?: string; variations?: CatalogObject[]; modifier_list_info?: Array<{ modifier_list_id?: string; enabled?: boolean }> };
+  modifier_list_data?: { name?: string; modifiers?: CatalogObject[] };
+  modifier_data?: { name?: string; modifier_list_id?: string; price_money?: { amount?: number; currency?: string }; location_overrides?: Array<{ location_id?: string; price_money?: { amount?: number; currency?: string } }> };
   item_variation_data?: {
     item_id?: string;
     pricing_type?: string;
@@ -41,4 +43,29 @@ export function resolveMondayBbqVariation(
       price?.currency === "AUD" && price.amount === mondayBbqPromotion.priceCents;
   });
   return matches.length === 1 ? matches[0].id ?? null : null;
+}
+
+/** Resolve one unique, zero-cost Square beverage modifier for each supported drink. */
+export function resolveMondayDrinkModifiers(item: CatalogObject, related: CatalogObject[], location: string, drinks: readonly string[]): Record<string, string> | null {
+  const attached = item.item_data?.modifier_list_info ?? [];
+  const lists = related.filter(object => object.type === "MODIFIER_LIST" && !object.is_deleted &&
+    object.modifier_list_data?.name?.trim().toLowerCase() === "beverage selection beast bites" &&
+    attached.some(info => info.enabled !== false && info.modifier_list_id === object.id));
+  if (lists.length !== 1) return null;
+  const list = lists[0];
+  const mapping: Record<string, string> = {};
+  for (const drink of drinks) {
+    const matches = (list.modifier_list_data?.modifiers ?? []).filter(modifier => {
+      const data = modifier.modifier_data;
+      const price = data?.location_overrides?.find(entry => entry.location_id === location)?.price_money ?? data?.price_money;
+      return modifier.type === "MODIFIER" && !!modifier.id && !modifier.is_deleted &&
+        !modifier.absent_at_location_ids?.includes(location) &&
+        (modifier.present_at_all_locations !== false || modifier.present_at_location_ids?.includes(location)) &&
+        data?.modifier_list_id === list.id && data?.name?.trim().toLowerCase() === drink.toLowerCase() &&
+        price?.amount === 0 && price.currency === "AUD";
+    });
+    if (matches.length !== 1 || !matches[0].id) return null;
+    mapping[drink] = matches[0].id;
+  }
+  return mapping;
 }

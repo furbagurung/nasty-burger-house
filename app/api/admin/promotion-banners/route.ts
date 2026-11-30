@@ -11,7 +11,7 @@ export async function PATCH(request: Request) {
   let form: FormData;
   try { form = await request.formData(); } catch { return reply({error:"Invalid form."},400); }
   const day=form.get("day"), headline=form.get("headline"), accent=form.get("accent"), price=Number(form.get("priceCents")), enabled=form.get("enabled"), version=form.get("updatedAt");
-  if (!campaignDay(day) || !validBannerText(headline,32) || !validBannerText(accent,20) || !Number.isInteger(price) || price<0 || price>100000 || (day==="Monday" && price!==1899) || (enabled!=="true" && enabled!=="false") || typeof version!=="string") return reply({error:"Invalid campaign content."},422);
+  if (!campaignDay(day) || !validBannerText(headline,32) || !validBannerText(accent,20) || !Number.isInteger(price) || price<0 || price>100000 || ((day==="Monday" || day==="Wednesday") && price!==1899) || (enabled!=="true" && enabled!=="false") || typeof version!=="string") return reply({error:"Invalid campaign content."},422);
   const {data:current,error:readError}=await auth.admin.from("promotion_banners").select("image_key,updated_at").eq("day",day).maybeSingle();
   if(readError || !current) return reply({error:"Campaign setup required."},503);
   if(current.updated_at!==version) return reply({error:"Campaign changed. Reload and retry."},409);

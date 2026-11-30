@@ -3,7 +3,7 @@ import { emailBelongsToAuthenticatedAccount } from "../../lib/account-email-alia
 import { reportAdminError } from "../../lib/error-monitoring";
 import { consumeRateLimit, requestIp } from "../../lib/rate-limit";
 import { validateOrderPayload } from "../../lib/order";
-import { readMondayOnlineEligibility } from "../../lib/promotions/service";
+import { readMondayStandardCheckoutEligibility } from "../../lib/promotions/service";
 import { mondayCheckoutRejection } from "../../lib/promotions/schedule";
 import { readMenuAvailability, findSoldOutOrderItems } from "../../lib/menu-availability";
 import {
@@ -175,8 +175,8 @@ export async function POST(request: Request) {
   // Revalidate promotional eligibility on the server, including stale carts.
   // Existing links created on Monday may be paid later.
   if (validation.order.cart.some((line) => line.promotionId !== undefined)) {
-    const eligibility = await readMondayOnlineEligibility();
-    const rejection = mondayCheckoutRejection(eligibility, Boolean(eligibility.mapping));
+    const eligibility = await readMondayStandardCheckoutEligibility();
+    const rejection = mondayCheckoutRejection(eligibility, eligibility.purchasable);
     if (rewardTierId) return Response.json({ ok: false, errors: ["Rewards cannot be redeemed together with this offer."] }, { status: 409 });
     if (rejection) return Response.json(
       { ok: false, errors: [rejection] },

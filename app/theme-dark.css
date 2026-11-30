@@ -836,10 +836,42 @@
 .nb-shop-refresh .admin-shop-control__banner-copy strong { color:var(--shop-ink); font-size:clamp(1.2rem,2vw,1.6rem); }
 .nb-shop-refresh .admin-shop-control__banner-copy p { color:var(--shop-muted); }
 .nb-shop-refresh .admin-shop-control__switch-wrap label { display:flex; align-items:center; gap:4px; }
-.nb-shop-refresh [data-slot=switch] { width:48px; height:28px; padding:3px; box-sizing:border-box; border:1px solid var(--shop-muted); }
-.nb-shop-refresh [data-slot=switch-thumb] { width:20px; height:20px; flex:none; transform:none; translate:0 0; }
-.nb-shop-refresh [data-slot=switch][data-checked] { background:var(--shop-success); }
-.nb-shop-refresh [data-slot=switch][data-checked] [data-slot=switch-thumb] { translate:20px 0; }
+/* Explicit state colors and geometry; override shared switch translation utilities. */
+.admin-modern .nb-shop-refresh #shop-availability-switch {
+ --shop-switch-off:#66636A;
+ --shop-switch-on:#256044;
+ --shop-switch-thumb:#FFFFFF;
+ box-sizing:border-box; width:52px; min-width:52px; height:30px;
+ padding:3px; border:1px solid transparent; border-radius:999px;
+ display:inline-flex; align-items:center; justify-content:flex-start; direction:ltr;
+ background:var(--shop-switch-off); opacity:1; flex-shrink:0;
+}
+.dark .admin-modern .nb-shop-refresh #shop-availability-switch {
+ --shop-switch-off:#77747C;
+ --shop-switch-on:var(--nb-dark-success);
+ --shop-switch-thumb:var(--nb-dark-accent-ink);
+}
+.admin-modern .nb-shop-refresh #shop-availability-switch[aria-checked=true] {
+ background:var(--shop-switch-on);
+}
+.admin-modern .nb-shop-refresh #shop-availability-switch [data-slot=switch-thumb] {
+ box-sizing:border-box; width:22px; height:22px; flex:none; margin:0;
+ background:var(--shop-switch-thumb); border-radius:50%;
+ translate:none; transform:translateX(0); transition:transform 150ms ease;
+}
+.admin-modern .nb-shop-refresh #shop-availability-switch[aria-checked=true] [data-slot=switch-thumb] {
+ translate:none; transform:translateX(22px);
+}
+.admin-modern .nb-shop-refresh #shop-availability-switch:focus-visible {
+ outline:2px solid var(--shop-accent); outline-offset:3px;
+}
+.admin-modern .nb-shop-refresh #shop-availability-switch[data-disabled] {
+ cursor:not-allowed; opacity:.65;
+}
+@media(prefers-reduced-motion:reduce) {
+ .admin-modern .nb-shop-refresh #shop-availability-switch,
+ .admin-modern .nb-shop-refresh #shop-availability-switch [data-slot=switch-thumb] { transition:none; }
+}
 .nb-shop-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 .nb-shop-summary > [data-slot=card],.admin-modern .nb-shop-refresh .admin-shop-control__tile { padding:16px; border-radius:16px; border:1px solid var(--shop-line); background:var(--card); box-shadow:none; min-width:0; color:var(--shop-ink); }
 .nb-shop-summary h3 { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:650; }

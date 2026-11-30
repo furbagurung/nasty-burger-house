@@ -715,3 +715,18 @@
 @media(min-width:1200px) { .nb-promotions-overview { grid-template-columns:minmax(0,2fr) minmax(0,1fr); } .nb-promotions-editor { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:22px; } .nb-promotions-preview { border-top:0; padding-top:0; border-inline-start:1px solid var(--border); padding-inline-start:22px; } .nb-promotions-preview-art { min-height:220px; } }
 @media(min-width:1500px) { .nb-promotions-summary { grid-template-columns:165px minmax(0,1fr); } .nb-promotions-stats { grid-template-columns:repeat(4,minmax(0,1fr)); } }
 @media(prefers-reduced-motion:reduce) { .nb-promotions-switch,.nb-promotions-switch [data-slot=switch-thumb] { transition:none; } }
+
+/* Promotions quick guide: native modal, shared admin palette and type. */
+.nb-promotions-header > div:last-of-type { pointer-events:none; }
+.nb-promotions-guide { width:min(440px,calc(100% - 32px)); max-height:calc(100dvh - 32px); overflow:auto; margin:auto; padding:24px; border:1px solid var(--border); border-radius:16px; background:var(--card); color:var(--card-foreground); font-family:var(--font-inter),Arial,sans-serif; }
+.nb-promotions-guide::backdrop { background:rgb(18 18 18 / 55%); }
+.nb-promotions-guide h2 { font-size:1.25rem; font-weight:700; margin:0 0 4px; }
+.nb-promotions-guide h3 { font-size:.875rem; font-weight:600; margin:0 0 3px; }
+.nb-promotions-guide p { margin:0; }
+.nb-promotions-guide-steps { display:grid; gap:16px; margin:22px 0; padding:0; list-style:none; }
+.nb-promotions-guide-icon { display:grid; place-items:center; width:40px; height:40px; flex:none; border-radius:10px; background:var(--promo-admin-accent-soft); color:var(--promo-admin-accent); }
+.nb-promotions-guide-note { background:var(--muted); color:var(--foreground); padding:12px; border-radius:10px; margin-bottom:18px; }
+.admin-modern .nb-promotions-guide-done { background:var(--promo-admin-accent); color:var(--promo-admin-on-accent); }
+.dark .nb-promotions-guide { background:var(--nb-dark-raised); color:var(--nb-dark-text-primary); border-color:var(--nb-dark-border); }
+.nb-promotions-guide button:focus-visible { outline:2px solid var(--promo-admin-accent); outline-offset:3px; }
+@media(max-width:479px) { .nb-promotions-header { flex-wrap:wrap; gap:10px; } .nb-promotions-header .nb-promotions-heading-icon { width:42px; height:42px; } .nb-promotions-guide { padding:18px; } }

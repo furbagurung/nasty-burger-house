@@ -1,5 +1,6 @@
 import "server-only";
 
+import { readPromotionSettings } from "./settings";
 import { adultDrinkChoices } from "../../data/menu";
 import { readShopControl, resolveShopStatus } from "../shop-status";
 import { getSquareConfig, squareRequest } from "../square/api";
@@ -9,7 +10,8 @@ import { mondayBbqSquareItemId, resolveMondayBbqVariation, type CatalogObject } 
 
 /** Read-only verification. Never create or modify Square catalogue objects here. */
 export async function readMondayBbqPromotion() {
-  const enabled = process.env.NBH_MONDAY_BBQ_ENABLED === "true";
+  const settings = await readPromotionSettings();
+  const enabled = process.env.NBH_MONDAY_BBQ_ENABLED === "true" && settings?.enabled === true;
   const preferredId = process.env.NBH_MONDAY_BBQ_SQUARE_VARIATION_ID?.trim() || undefined;
   const squareVariationId = preferredId ?? mondayBbqSquareItemId;
   const config = { enabled, squareVariationId, catalogueVerified: false };
@@ -18,7 +20,7 @@ export async function readMondayBbqPromotion() {
     { ...config, catalogueVerified: true }, { acceptingOrders: false }, now,
   );
   if (!enabled || !squareVariationId || scheduled.reason !== "shop-closed") {
-    return resolveMondayBbqPromotion(config, { acceptingOrders: false }, now);
+    return scheduled;
   }
 
   try {

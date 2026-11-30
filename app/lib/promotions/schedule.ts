@@ -77,3 +77,11 @@ export function weeklyCheckoutRejection(id:WeeklyPromotionId, availability:Promo
  if(id===mondayBbqPromotion.id) return mondayCheckoutRejection(availability,availability.purchasable);
  return availability.purchasable ? null : availability.reason==="shop-closed" ? "The shop is closed. Please update your cart." : "The Wednesday Peri Beast offer is not available. Please update your cart.";
 }
+
+/** Keep Wednesday advertising visible while independently gating new orders. */
+export function applyWednesdayOrderControl(status: PromotionAvailability, enabled: boolean, squareConfigured: boolean): PromotionAvailability {
+  if (status.reason !== "active") return status;
+  if (!enabled) return { ...status, purchasable: false, reason: "disabled" };
+  if (!squareConfigured) return { ...status, purchasable: false, reason: "configuration-required" };
+  return { ...status, purchasable: true };
+}

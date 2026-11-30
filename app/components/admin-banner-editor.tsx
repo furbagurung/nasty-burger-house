@@ -1,6 +1,7 @@
 "use client";
 import { useState, useRef } from "react";
 import Image from "next/image";
+import AdminOfferTip from "./admin-offer-tip";
 import { Check, CalendarDays, Eye, Type, Tag, Image as ImageIcon, Upload, Save, LockKeyhole } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
@@ -56,20 +57,19 @@ function Editor({initial,onSaved,onWorking}:{initial:BannerContent;onSaved:(next
  return <form className="nb-promotions-editor" onSubmit={save}>
  <fieldset disabled={busy} className="min-w-0 space-y-4">
  <legend className="sr-only">Campaign content for {initial.day}</legend>
- <label className="nb-promotions-field"><span><Type size={18} aria-hidden="true"/> Main title</span><Input required maxLength={32} value={headline} onChange={e=>setHeadline(e.target.value)}/></label>
+ <label className="nb-promotions-field"><span><Type size={18} aria-hidden="true"/> Title</span><Input required maxLength={32} value={headline} onChange={e=>setHeadline(e.target.value)}/></label>
  <label className="nb-promotions-field"><span><Tag size={18} aria-hidden="true"/> Second line</span><Input required maxLength={20} value={accent} onChange={e=>setAccent(e.target.value)}/></label>
- <label className="nb-promotions-field"><span><Tag size={18} aria-hidden="true"/> Price (AUD)</span><div className="relative min-w-0"><Input className={fixed?"pr-9":undefined} type="number" min="0" max="1000" step="0.01" required value={price} readOnly={fixed} onChange={e=>setPrice(e.target.value)}/>{fixed&&<LockKeyhole size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true"/>}</div></label>
- <div className="nb-promotions-field"><span><ImageIcon size={18} aria-hidden="true"/> Banner image</span><div className="nb-promotions-upload">
- <div className="nb-promotions-upload-thumb">{preview?<Image src={preview} alt="" fill unoptimized className="object-contain"/>:<ImageIcon size={22} aria-hidden="true"/>}</div><div className="flex-1 min-w-0"><p className="truncate font-medium">{filename|| (initial.image?"Current image":"No image yet")}</p><p className="text-xs text-muted-foreground">Transparent PNG or WebP</p></div>
+ <div className="nb-promotions-field"><span><label htmlFor="offer-price" className="flex items-center gap-2"><Tag size={18} aria-hidden="true"/> Price (AUD)</label>{fixed&&<AdminOfferTip text="This offer has a fixed checkout price."/>}</span><div className="relative min-w-0"><Input id="offer-price" className={fixed?"pr-9":undefined} type="number" min="0" max="1000" step="0.01" required value={price} readOnly={fixed} onChange={e=>setPrice(e.target.value)}/>{fixed&&<LockKeyhole size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true"/>}</div></div>
+ <div className="nb-promotions-field"><span><ImageIcon size={18} aria-hidden="true"/> Image <AdminOfferTip text="Upload a transparent PNG or WebP, up to 12 MB."/></span><div className="nb-promotions-upload">
+ <div className="nb-promotions-upload-thumb">{preview?<Image src={preview} alt="" fill unoptimized className="object-contain"/>:<ImageIcon size={22} aria-hidden="true"/>}</div><div className="flex-1 min-w-0"><p className="truncate font-medium">{filename|| (initial.image?"Current image":"No image yet")}</p></div>
  <Input ref={inputRef} className="sr-only" tabIndex={-1} aria-label="Upload combo artwork" type="file" accept="image/png,image/webp" onChange={e=>void selectImage(e.target.files?.[0])}/>
  <Button type="button" variant="outline" onClick={()=>inputRef.current?.click()} className="min-h-11 shrink-0"><Upload size={15}/>{preview?"Change":"Upload"}</Button>
  </div></div>
- <div className="flex items-start gap-3 pt-2"><Switch className="nb-promotions-switch mt-1" aria-label="Enable scheduled banner" checked={enabled} onCheckedChange={setEnabled}/><div><p className="font-semibold">Show Banner</p><p className="text-sm text-muted-foreground">Show on {initial.day}.</p></div></div>
- <p className="text-xs text-muted-foreground">{initial.day==="Monday"?"Fixed price. Use Offer Control for Monday orders.":initial.day==="Wednesday"?"Fixed price. Add an image and turn on to allow Wednesday orders.":"Banner only. No online offer orders."}</p>
- <div className="flex flex-wrap items-center gap-3 border-t pt-4"><Button className="nb-promotions-primary min-h-11" disabled={busy||!dirty} type="submit"><Save size={17}/>{busy?"Saving…":"Save Changes"}</Button>{dirty&&!busy&&<span className="text-xs text-muted-foreground">Unsaved changes</span>}{message&&<p role="status" className="text-sm">{message}</p>}</div>
+ <div className="flex items-start gap-3 pt-2"><Switch className="nb-promotions-switch mt-1" aria-label="Enable scheduled banner" checked={enabled} onCheckedChange={setEnabled}/><div className="flex items-center gap-1"><p className="font-semibold">Show Banner</p><AdminOfferTip text={initial.day==="Monday"?"Show on Monday. Monday Orders also needs to be on for orders.":initial.day==="Wednesday"?"Show on Wednesday. Add an image to enable orders during shop hours.":"Show on "+initial.day+". Banner only; no online offer orders."}/></div></div>
+ <div className="flex flex-wrap items-center gap-3 border-t pt-4"><Button className="nb-promotions-primary min-h-11" disabled={busy||!dirty} type="submit"><Save size={17}/>{busy?"Saving…":"Save"}</Button>{dirty&&!busy&&<span className="text-xs text-muted-foreground">Unsaved changes</span>}{message&&<p role="status" className="text-sm">{message}</p>}</div>
  </fieldset>
- <div className="nb-promotions-preview space-y-3"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="flex items-center gap-2 font-bold"><Eye size={21} aria-hidden="true"/> Preview</h3><span className="nb-promotions-price"><CalendarDays size={15} aria-hidden="true"/>{initial.day} Only</span></div>
+ <div className="nb-promotions-preview space-y-3"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="flex items-center gap-2 font-bold"><Eye size={21} aria-hidden="true"/> Preview <AdminOfferTip text="The live banner uses the website’s brand font."/></h3><span className="nb-promotions-price"><CalendarDays size={15} aria-hidden="true"/>{initial.day} Only</span></div>
  <div className="nb-promo-banner nb-promotions-preview-art"><div className="min-w-0 space-y-2"><span className="nb-promo-day inline-flex rounded-md px-2.5 py-1 text-xs font-bold">{initial.day} Only</span><p className="nb-promotions-preview-title">{headline||"Headline"}</p><p className="font-semibold">{accent}</p><p className="nb-promotions-preview-price">{campaignPrice(Math.round(Number(price)*100))}</p></div><div className="relative self-stretch min-h-28">{preview?<Image src={preview} unoptimized alt="Combo artwork preview" fill className="object-contain"/>:<div className="flex h-full items-center justify-center text-white"><ImageIcon size={40} aria-label="Artwork not uploaded"/></div>}</div></div>
- <p className="text-xs text-muted-foreground">Live banner uses brand text.</p></div>
+ </div>
  </form>;
 }

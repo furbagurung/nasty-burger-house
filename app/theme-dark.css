@@ -730,3 +730,18 @@
 .dark .nb-promotions-guide { background:var(--nb-dark-raised); color:var(--nb-dark-text-primary); border-color:var(--nb-dark-border); }
 .nb-promotions-guide button:focus-visible { outline:2px solid var(--promo-admin-accent); outline-offset:3px; }
 @media(max-width:479px) { .nb-promotions-header { flex-wrap:wrap; gap:10px; } .nb-promotions-header .nb-promotions-heading-icon { width:42px; height:42px; } .nb-promotions-guide { padding:18px; } }
+
+/* Compact Offers workspace; contextual help replaces repetitive copy. */
+.nb-offer-tip { display:inline-grid; place-items:center; flex:none; width:28px; height:28px; border-radius:6px; color:var(--muted-foreground); background:transparent; border:0; cursor:help; }
+.nb-offer-tip:hover { color:var(--foreground); background:var(--muted); }
+.admin-modern .nb-promotions-admin .nb-promotions-switch { box-sizing:border-box; width:44px; min-width:44px; height:26px; padding:3px; justify-content:flex-start; direction:ltr; }
+.admin-modern .nb-promotions-admin .nb-promotions-switch [data-slot=switch-thumb] { flex:none; width:18px; height:18px; margin:0; transform:translateX(0); }
+.admin-modern .nb-promotions-admin .nb-promotions-switch[data-checked] [data-slot=switch-thumb] { transform:translateX(18px); }
+.nb-promotions-admin .nb-promotions-header { min-height:64px; padding-block:8px; }
+.nb-promotions-admin .nb-promotions-editor { padding:16px; gap:16px; }
+.nb-promotions-admin .nb-promotions-editor fieldset { margin:0; padding:0; border:0; }
+.nb-promotions-admin .nb-promotions-field > span { flex-wrap:wrap; gap:5px; }
+.nb-promotions-admin .nb-promotions-upload { min-height:54px; }
+.nb-promotions-guide .nb-promotions-guide-steps { gap:12px; margin:18px 0; }
+@media (pointer:coarse) { .nb-offer-tip { width:32px; height:32px; } }
+@media (max-width:479px) { .nb-promotions-admin .nb-promotions-editor { padding:12px; } }

@@ -514,7 +514,7 @@ export default function ProductDetailPage({ item: catalogueItem }: ProductDetail
             )}
 
             {fixedCombo && (
-              <fieldset className="min-w-0 space-y-2">
+              <fieldset className="product-custom-section min-w-0 space-y-2" style={{ order: 4 }}>
                 <legend className="mb-2 text-base font-semibold nb-theme-text-primary">Choose your drink</legend>
                 {drinks.map(choice => {
                   const image = drinkThumbnail(choice);

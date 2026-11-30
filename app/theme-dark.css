@@ -567,3 +567,13 @@
 @media (prefers-reduced-motion: reduce) {
   .nb-theme-switch [data-slot="switch"], .nb-theme-switch [data-slot="switch-thumb"] { transition: none; }
 }
+
+/* Branded Monday campaign artwork surface; independent of appearance mode. */
+:root {
+  --nb-promo-charcoal: #232323;
+  --nb-promo-red: #a71930;
+  --nb-promo-ink: #fff;
+}
+.dark {
+  --nb-promo-red: #8e3540;
+}

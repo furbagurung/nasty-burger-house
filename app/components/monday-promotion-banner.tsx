@@ -59,8 +59,9 @@ export function useMondayPromotion() { return useMondayPromotionState().offer; }
 
 
 export function MondayPromotionCard({ offer }: { offer: Offer | null }) {
-  if (!offer) return null;
-  return <CompactMondayOffer purchasable={offer.purchasable} />;
+  const state = useMondayPromotionState();
+  if (!offer || (state.bannerConfigured && !state.banner)) return null;
+  return <CompactMondayOffer purchasable={offer.purchasable} banner={state.banner?.day === "Monday" ? state.banner : mondayBanner} />;
 }
 
 function CompactMondayOffer({ purchasable, pending = false, banner = mondayBanner }: { purchasable: boolean; pending?: boolean; banner?: BannerContent }) {

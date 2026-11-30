@@ -1,7 +1,11 @@
 "use client";
 
-import { BadgeDollarSign, ReceiptText, ShoppingBag, Users, Utensils } from "lucide-react";
+import { BadgeDollarSign, ReceiptText, ShoppingBag, Users, Utensils, Store, Megaphone, ArrowUpRight, LayoutDashboard } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
+import type { ServiceStatus } from "@/app/lib/service";
+import AdminOfferTip from "@/app/components/admin-offer-tip";
 import { menuItems } from "@/app/data/menu";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import type { AdminAnalyticsData } from "@/app/lib/admin-analytics";
@@ -41,28 +45,42 @@ function formatCurrency(value: number, currency: string, compact = false) {
   return new Intl.NumberFormat("en-AU", {
     style: "currency",
     currency,
-    maximumFractionDigits: compact ? 1 : 0,
+    minimumFractionDigits: compact ? 0 : 2,
+    maximumFractionDigits: compact ? 1 : 2,
     ...(compact ? { notation: "compact" as const } : {}),
   }).format(value);
 }
 
-export default function SalesOverview({ data, selection }: { data: AdminAnalyticsData; selection: SalesRange }) {
+function DashboardHeading({selection}:{selection:SalesRange}) {
+ return <header className="admin-analytics-intro">
+   <div className="flex min-w-0 items-center gap-3"><span className="nb-dashboard-heading-icon"><LayoutDashboard size={24} aria-hidden="true"/></span><div><h1 className="text-xl font-bold">Dashboard</h1><p className="flex items-center gap-1 text-sm text-muted-foreground">Business overview <AdminOfferTip text="Completed Square orders, grouped by Sydney time. Customers counts identified buyers."/></p></div></div>
+   <AdminPeriodFilter pathname="/admin" selection={selection}/>
+ </header>;
+}
+function ShopOverview({shop}:{shop:ServiceStatus}) {
+ return <Card className="admin-analytics-card nb-dashboard-shop"><CardContent className="flex flex-wrap items-center justify-between gap-3">
+   <div className="flex min-w-0 flex-1 items-center gap-3"><span className="nb-dashboard-action-icon"><Store size={22} aria-hidden="true"/></span><div className="min-w-0"><h2 className="font-semibold">{shop.statusLabel}</h2><p className="text-sm text-muted-foreground">{shop.tradingHours} · Sydney time</p></div></div>
+   <span className="nb-dashboard-shop-state" data-tone={shop.statusTone}>{shop.statusTone==="preview"?"Preview":shop.acceptingOrders?"Open":"Not accepting orders"}</span>
+   <Link href="/admin/shop" className={buttonVariants({variant:"outline",className:"min-h-11"})}>Manage shop <ArrowUpRight aria-hidden="true"/></Link>
+ </CardContent></Card>;
+}
+function QuickActions(){
+ const actions=[{name:"Orders",href:"/admin/orders",icon:ShoppingBag},{name:"Offers",href:"/admin/promotions",icon:Megaphone},{name:"Shop",href:"/admin/shop",icon:Store},{name:"Menu",href:"/admin/menu",icon:Utensils},{name:"Customers",href:"/admin/customers",icon:Users}];
+ return <section aria-labelledby="dashboard-actions-heading" className="space-y-3"><h2 id="dashboard-actions-heading" className="font-semibold">Quick actions</h2><div className="nb-dashboard-actions">{actions.map(({name,href,icon:Icon})=><Link key={href} href={href} className="nb-dashboard-action"><span className="nb-dashboard-action-icon"><Icon size={22} aria-hidden="true"/></span><span>{name}</span><ArrowUpRight size={15} className="nb-dashboard-action-arrow" aria-hidden="true"/></Link>)}</div></section>;
+}
+export default function SalesOverview({ data, selection, shop }: { data: AdminAnalyticsData; selection: SalesRange; shop:ServiceStatus }) {
   if (!data.available) {
     return (
-      <main className="admin-main admin-analytics-main admin-sales-main">
-        <section className="admin-analytics-intro" aria-labelledby="business-overview-heading">
-          <div>
-            <h2 id="business-overview-heading">Business overview</h2>
-            <p>Completed Square orders.</p>
-          </div>
-          <AdminPeriodFilter pathname="/admin" selection={selection} />
-        </section>
+      <main className="admin-main admin-analytics-main admin-sales-main nb-dashboard">
+        <DashboardHeading selection={selection} />
+        <ShopOverview shop={shop} />
         <Card className="admin-analytics-unavailable">
           <CardHeader>
             <CardTitle>Sales analytics unavailable</CardTitle>
             <CardDescription>{data.error}</CardDescription>
           </CardHeader>
         </Card>
+        <QuickActions />
       </main>
     );
   }
@@ -82,14 +100,9 @@ export default function SalesOverview({ data, selection }: { data: AdminAnalytic
   const maxQuantity = Math.max(1, ...data.topItems.map((item) => item.quantity));
 
   return (
-    <main className="admin-main admin-analytics-main admin-sales-main">
-      <section className="admin-analytics-intro" aria-labelledby="business-overview-heading">
-        <div>
-          <h2 id="business-overview-heading">Business overview</h2>
-          <p>Completed Square orders.</p>
-        </div>
-        <AdminPeriodFilter pathname="/admin" selection={selection} />
-      </section>
+    <main className="admin-main admin-analytics-main admin-sales-main nb-dashboard">
+      <DashboardHeading selection={selection} />
+        <ShopOverview shop={shop} />
 
       <section className="admin-summary-grid admin-sales-metrics admin-kpi-grid" aria-label="Sales summary">
         <AdminMetricCard
@@ -134,13 +147,14 @@ export default function SalesOverview({ data, selection }: { data: AdminAnalytic
           <CardHeader>
             <div className="admin-sales-card-heading">
               <div>
-                <CardTitle>Revenue performance</CardTitle>
+                <CardTitle>Sales performance</CardTitle>
                 <CardDescription>{selection.mode === "24h" ? "Hourly sales" : selection.mode === "1y" ? "Monthly sales" : selection.mode === "3m" ? "Weekly sales" : "Daily sales"}</CardDescription>
               </div>
               <span className="admin-sales-card-period">{data.periodLabel}</span>
             </div>
           </CardHeader>
           <CardContent>
+            <p className="mb-3 text-2xl font-bold tabular-nums">{formatCurrency(data.metrics.revenue,currency)}</p>
             <ChartContainer
               config={revenueChartConfig}
               className="admin-sales-revenue-chart h-[18rem] w-full aspect-auto"
@@ -188,6 +202,7 @@ export default function SalesOverview({ data, selection }: { data: AdminAnalytic
                   type="monotone"
                   fill="url(#admin-sales-revenue-fill)"
                   stroke="var(--color-revenue)"
+                  isAnimationActive={false}
                   strokeWidth={2.5}
                   activeDot={{ r: 4, fill: "var(--color-revenue)", stroke: "var(--card)", strokeWidth: 2 }}
                 />
@@ -240,11 +255,12 @@ export default function SalesOverview({ data, selection }: { data: AdminAnalytic
         </Card>
       </section>
 
+      <QuickActions />
       <Card className="admin-analytics-card admin-sales-products-card">
         <CardHeader>
           <div className="admin-sales-card-heading">
             <div>
-              <CardTitle>Top items</CardTitle>
+              <CardTitle>Top-selling items</CardTitle>
               <CardDescription>By units sold</CardDescription>
             </div>
             <span className="admin-sales-card-period">{data.periodLabel}</span>

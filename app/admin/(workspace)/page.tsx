@@ -1,3 +1,4 @@
+import { readShopStatus } from "@/app/lib/shop-status";
 import { redirect } from "next/navigation";
 import SalesOverview from "@/features/admin/dashboard/components/sales-overview";
 import { verifyAdmin } from "@/app/lib/admin-auth";
@@ -21,6 +22,6 @@ export default async function AdminPage({
   const first = (value: string | string[] | undefined) =>
     typeof value === "string" ? value : undefined;
   const selection = resolveSalesRange(resolveReportPeriod(first(params.range)), new Date(), resolveCustomDays(first(params.days)));
-  const sales = await loadAdminAnalytics(selection);
-  return <SalesOverview data={sales} selection={selection} />;
+  const [sales, shop] = await Promise.all([loadAdminAnalytics(selection), readShopStatus()]);
+  return <SalesOverview data={sales} selection={selection} shop={shop} />;
 }

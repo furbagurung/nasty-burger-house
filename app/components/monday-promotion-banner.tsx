@@ -13,8 +13,12 @@ import { Card, CardContent } from "@/components/ui/card";
 
 type Offer = { id: string; name: string; priceCents: number; purchasable: boolean };
 
-export function useMondayPromotion() {
-  const [offer, setOffer] = useState<Offer | null>(null);
+export type MondayOffer = Offer;
+
+export function useMondayPromotionState(initialOffer?: Offer | null) {
+  const [offer, setOffer] = useState<Offer | null>(initialOffer ?? null);
+  const [loading, setLoading] = useState(initialOffer === undefined);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     let stopped = false;
     let controller: AbortController | undefined;
@@ -27,9 +31,9 @@ export function useMondayPromotion() {
         if (!response.ok) throw new Error("Promotion unavailable");
         const data = await response.json();
         const item = Array.isArray(data.promotions) ? data.promotions.find((entry: Offer) => entry.id === "monday-bbq-beast") : null;
-        if (!stopped && !request.signal.aborted) setOffer(item ?? null);
+        if (!stopped && !request.signal.aborted) { setOffer(item ?? null); setFailed(false); setLoading(false); }
       } catch {
-        if (!stopped && !request.signal.aborted) setOffer(null);
+        if (!stopped && !request.signal.aborted) { setOffer(null); setFailed(true); setLoading(false); }
       }
     }
     void refresh();
@@ -37,8 +41,10 @@ export function useMondayPromotion() {
     window.addEventListener("focus", refresh);
     return () => { stopped = true; controller?.abort(); window.clearInterval(interval); window.removeEventListener("focus", refresh); };
   }, []);
-  return offer;
+  return { offer, loading, failed };
 }
+
+export function useMondayPromotion() { return useMondayPromotionState().offer; }
 
 export function MondayPromotionCard({ offer, configure = false }: { offer: Offer | null; configure?: boolean }) {
   const [drink, setDrink] = useState("");
@@ -82,7 +88,13 @@ export function MondayPromotionCard({ offer, configure = false }: { offer: Offer
             {configure && offer.purchasable ? <>
               <fieldset className="space-y-2" disabled={!offer.purchasable || busy}>
                 <legend className="text-sm font-semibold">Choose your drink</legend>
-                <div className="choice-grid">{choices.map(name => <button key={name} type="button" className={drink === name ? "is-selected" : ""} aria-pressed={drink === name} onClick={() => { setDrink(name); setError(""); }}>{name}</button>)}</div>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">{choices.map(name => {
+                  const image = menuItems.find(item => item.category === "drinks" && item.name === name)?.image;
+                  return <button key={name} type="button" aria-pressed={drink === name} onClick={() => { setDrink(name); setError(""); }} className={`flex min-h-16 items-center gap-2 rounded-xl border p-2 text-left text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${drink === name ? "border-primary ring-1 ring-primary bg-accent" : "border-border bg-muted hover:bg-accent"}`}>
+                    {image && <span className="relative size-12 shrink-0 overflow-hidden rounded-lg border bg-white"><Image src={image} alt="" fill sizes="48px" className="object-contain" /></span>}
+                    <span className="nb-theme-text-primary">{name}</span>
+                  </button>;
+                })}</div>
               </fieldset>
               <QuantityStepper label="Combo quantity" value={quantity} min={1} max={20} disabled={!offer.purchasable || busy} onChange={setQuantity} />
               <Button disabled={!canAdd || busy} onClick={addToCart} className="min-h-11">Add to cart · {new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD" }).format(offer.priceCents * quantity / 100)}</Button>

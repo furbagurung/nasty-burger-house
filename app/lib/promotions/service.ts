@@ -40,7 +40,7 @@ export async function readMondayOnlineEligibility() {
     const shop = resolveShopStatus(control, checkedAt);
     return resolveMondayBbqPromotion(
       { ...config, squareVariationId: verifiedVariationId, catalogueVerified: Boolean(verifiedVariationId && drinkModifiers) },
-      { acceptingOrders: shop.acceptingOrders && shop.statusTone === "open" },
+      { acceptingOrders: shop.acceptingOrders },
       checkedAt,
     );
   } catch {
@@ -54,7 +54,7 @@ export async function readMondayBbqPromotion() {
   const control = enabled ? await readShopControl() : null;
   const now = new Date();
   const shop = resolveShopStatus(control, now);
-  return resolveMondayWalkInPromotion(enabled, { acceptingOrders: shop.acceptingOrders && shop.statusTone === "open" }, now);
+  return resolveMondayWalkInPromotion(enabled, { acceptingOrders: shop.acceptingOrders }, now);
 }
 
 export async function readPublicMondayBbqPromotion() {

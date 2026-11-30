@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { mergeIdenticalCartLines } from "../app/lib/cart-lines";
 import { calculateCartSubtotal, validateOrderPayload, type CartLine } from "../app/lib/order";
 
 const line: CartLine = {
@@ -34,4 +35,13 @@ test("reject tampered promotion, product, combo, drinks, extras and bun", () => 
     { drink: "Invalid" }, { modifiers: [{ id: "cheese", quantity: 1 }] }, { bun: "gluten-free" },
   ]) assert.equal(validate([{ ...line, ...change }], 18.99).ok, false);
   assert.equal(validate([line], 1).ok, false);
+});
+
+test("regular and promotional combos remain separate when merging cart lines", () => {
+  const regular = { ...line, lineId: "regular", promotionId: undefined };
+  const merged = mergeIdenticalCartLines([regular, line, { ...line, lineId: "another-promo" }]);
+  assert.equal(merged.length, 2);
+  assert.equal(merged[0].quantity, 1);
+  assert.equal(merged[1].quantity, 2);
+  assert.equal(calculateCartSubtotal(merged), 63.97);
 });

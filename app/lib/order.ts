@@ -87,7 +87,7 @@ export function describeBoxBurgers(line: CartLine, item: MenuItem): string[] {
 }
 
 export function calculateLineUnitPrice(line: CartLine, item: MenuItem) {
-  if (line.promotionId === mondayBbqPromotion.id && item.id === mondayBbqPromotion.baseItemId && line.combo) {
+  if (item.id === mondayBbqPromotion.id || (line.promotionId === mondayBbqPromotion.id && item.id === mondayBbqPromotion.baseItemId && line.combo)) {
     return mondayBbqPromotion.priceCents / 100;
   }
   const modifiersTotal = line.modifiers.reduce((total, selection) => {
@@ -159,7 +159,7 @@ function parseCartLine(value: unknown, index: number, errors: string[]) {
     const allowedDrinks = item.isKidsItem
       ? kidsDrinkChoices
       : adultDrinkChoices;
-    if (!item.canUpgrade || !drink || !allowedDrinks.includes(drink)) {
+    if ((!item.canUpgrade && !item.includedCombo) || !drink || !allowedDrinks.includes(drink)) {
       errors.push(`${item.name} needs a valid combo drink.`);
       return null;
     }
@@ -267,9 +267,9 @@ function parseCartLine(value: unknown, index: number, errors: string[]) {
     return null;
   }
 
-  const promotionId = value.promotionId;
+  const promotionId = item.id === mondayBbqPromotion.id && value.promotionId === undefined ? mondayBbqPromotion.id : value.promotionId;
   if (promotionId !== undefined && (promotionId !== mondayBbqPromotion.id ||
-      item.id !== mondayBbqPromotion.baseItemId || !value.combo || !drink ||
+      (item.id !== mondayBbqPromotion.baseItemId && item.id !== mondayBbqPromotion.id) || !value.combo || !drink ||
       modifiers.length > 0 || bun !== "regular")) {
     errors.push("The Monday BBQ Beast offer requires the standard combo without paid extras.");
     return null;

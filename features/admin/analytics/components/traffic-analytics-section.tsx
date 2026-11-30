@@ -214,14 +214,14 @@ export default function TrafficAnalyticsSection({
               <CardContent>
                 <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Traffic chart series">{(["both","visitors","pageviews"] as const).map(mode=><Button key={mode} type="button" variant={series===mode?"secondary":"outline"} className="min-h-9" aria-pressed={series===mode} onClick={()=>setSeries(mode)}>{mode==="both"?"Both":mode==="visitors"?"Visitors":"Page views"}</Button>)}</div>
                 <div className="admin-traffic-chart-legend" aria-label="Line chart series">
-                  <span>
+                  {series !== "visitors" && <span>
                     <i className="admin-traffic-line-key is-pageviews" aria-hidden="true" />
                     Page views
-                  </span>
-                  <span>
+                  </span>}
+                  {series !== "pageviews" && <span>
                     <i className="admin-traffic-line-key is-visitors" aria-hidden="true" />
                     Visitors
-                  </span>
+                  </span>}
                 </div>
                 <ChartContainer
                   config={trafficChartConfig}

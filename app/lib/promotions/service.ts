@@ -1,3 +1,5 @@
+import { readBanner } from "./banner-settings";
+import { resolveWednesdayPromotion, wednesdayPeriPromotion, type WeeklyPromotionId } from "./schedule";
 import "server-only";
 import type { MondaySquareMapping } from "./checkout-line";
 import type { PromotionAvailability } from "./schedule";
@@ -85,4 +87,20 @@ export async function readPublicMondayBbqPromotion() {
     earnsLoyalty: mondayBbqPromotion.earnsLoyalty,
     purchasable: online.purchasable,
   };
+}
+
+export async function readWednesdayStandardCheckoutEligibility() {
+ const [banner,control] = await Promise.all([readBanner("Wednesday"),readShopControl()]);
+ const now=new Date();
+ const status=resolveWednesdayPromotion(banner?.enabled===true && Boolean(banner.image) && banner.priceCents===wednesdayPeriPromotion.priceCents,resolveShopStatus(control,now),now);
+ if(status.reason!=="active") return status;
+ return squareConfigurationState().configured ? {...status,purchasable:true} : {...status,reason:"configuration-required" as const};
+}
+export async function readWeeklyEligibility(id:WeeklyPromotionId) {
+ return id===wednesdayPeriPromotion.id ? readWednesdayStandardCheckoutEligibility() : readMondayStandardCheckoutEligibility();
+}
+export async function readPublicWednesdayPromotion(){
+ const status=await readWednesdayStandardCheckoutEligibility();
+ if(!status.visible) return null;
+ return {id:wednesdayPeriPromotion.id,name:wednesdayPeriPromotion.name,priceCents:wednesdayPeriPromotion.priceCents,currency:"AUD" as const,drinkChoices:[...adultDrinkChoices],earnsLoyalty:true,purchasable:status.purchasable};
 }

@@ -80,8 +80,11 @@ export async function createSquareCheckout(
 
   const promotionIds = [...new Set(payload.lines.flatMap(line => line.promotionId ? [line.promotionId] : []))];
   // Recheck immediately before creating a new payment link. Existing links may be paid later.
-  const eligibility = hasPromotion ? await readMondayStandardCheckoutEligibility() : null;
-  if (hasPromotion && (!eligibility || mondayCheckoutRejection(eligibility, eligibility.purchasable))) throw new Error("Monday promotion is no longer eligible.");
+  for (const promotionId of promotionIds) {
+    const eligibility = await readWeeklyEligibility(promotionId);
+    const rejection = weeklyCheckoutRejection(promotionId, eligibility);
+    if (rejection) throw new Error(rejection);
+  }
   const redirectUrl = checkoutRedirectUrl(payload.orderId, requestOrigin);
   const supportEmail = process.env.SQUARE_MERCHANT_SUPPORT_EMAIL?.trim();
 

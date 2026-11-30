@@ -1,3 +1,4 @@
+import AdminPromotionsGuide from "@/app/components/admin-promotions-guide";
 import Image from "next/image";
 import { CalendarDays, Eye, Megaphone, ShoppingCart, Star, Tag, Image as ImageIcon } from "lucide-react";
 import AdminBannerEditor from "@/app/components/admin-banner-editor";
@@ -17,9 +18,9 @@ export default async function AdminPromotionsPage() {
  const banners=rows.filter((row):row is BannerContent=>row!==null);
  const monday=banners.find(row=>row.day==="Monday");
  const labels={active:"Active",disabled:"Disabled","configuration-required":"Setup needed",scheduled:"Scheduled","shop-closed":"Shop closed","invalid-time":"Unavailable"};
- const stats=[{label:"Scheduled day",value:"Monday",icon:CalendarDays},{label:"Visibility",value:status.visible&&monday?.enabled!==false?"Visible":"Not visible",icon:Eye},{label:"Checkout",value:status.purchasable?"Available":"Unavailable",icon:ShoppingCart},{label:"Status",value:labels[status.reason],icon:Star}];
+ const stats=[{label:"Day",value:"Monday",icon:CalendarDays},{label:"Banner",value:status.visible&&monday?.enabled!==false?"Visible":"Hidden",icon:Eye},{label:"Orders",value:status.purchasable?"Open":"Closed",icon:ShoppingCart},{label:"Status",value:labels[status.reason],icon:Star}];
  return <main className="admin-main nb-promotions-admin space-y-5" aria-label="Promotions">
- <header className="nb-promotions-header flex items-center gap-4"><span className="nb-promotions-heading-icon"><Megaphone size={26} aria-hidden="true"/></span><div className="min-w-0"><h1>Promotions</h1><p className="text-muted-foreground">Manage your weekly offers and banner campaigns.</p></div><div className="nb-promotions-decoration" aria-hidden="true"><Megaphone/><Tag/></div></header>
+ <header className="nb-promotions-header flex items-center gap-4"><span className="nb-promotions-heading-icon"><Megaphone size={26} aria-hidden="true"/></span><div className="min-w-0"><h1>Offers</h1><p className="text-muted-foreground">Manage weekly offers.</p></div><AdminPromotionsGuide/><div className="nb-promotions-decoration" aria-hidden="true"><Megaphone/><Tag/></div></header>
  <div className="nb-promotions-overview">
  <Card className="nb-promotions-card"><CardContent className="nb-promotions-summary">
  <div className="nb-promotions-thumbnail nb-promo-banner"><Image src={monday?.image||"/images/monday-bbq-beast-promo.webp"} alt="Monday combo artwork" fill unoptimized className="object-contain"/></div>
@@ -28,6 +29,6 @@ export default async function AdminPromotionsPage() {
  </CardContent></Card>
  <Card className="nb-promotions-card"><CardContent className="h-full"><AdminPromotionControl key={settings?.updatedAt??"unconfigured"} initial={settings}/></CardContent></Card>
  </div>
- <Card className="nb-promotions-card"><CardContent className="space-y-5"><header className="flex items-center gap-3"><span className="nb-promotions-section-icon"><ImageIcon size={24} aria-hidden="true"/></span><div><h2 className="text-lg font-bold">Weekly Banner Editor</h2><p className="text-sm text-muted-foreground">Create and manage your promotional banner for each weekday.</p></div></header><AdminBannerEditor initial={banners}/></CardContent></Card>
+ <Card className="nb-promotions-card"><CardContent className="space-y-5"><header className="flex items-center gap-3"><span className="nb-promotions-section-icon"><ImageIcon size={24} aria-hidden="true"/></span><div><h2 className="text-lg font-bold">Banner Setup</h2><p className="text-sm text-muted-foreground">Set a banner for each day.</p></div></header><AdminBannerEditor initial={banners}/></CardContent></Card>
  </main>;
 }

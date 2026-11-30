@@ -162,7 +162,7 @@ export default function AdminShopControl() {
           {available && manual && <p>Manual control</p>}
         </div>
         <div className="admin-shop-control__switch-wrap">
-          <Label htmlFor="shop-availability-switch">Manual open/close <AdminOfferTip text="Changes require confirmation. Scheduled closures take priority."/></Label>
+          <div className="flex items-center gap-1"><Label htmlFor="shop-availability-switch">{available ? (isOpen ? "Open" : "Closed") : "Unavailable"}</Label><AdminOfferTip text="Manual open/close requires confirmation. Scheduled closures take priority."/></div>
           <Switch id="shop-availability-switch" aria-label="Online ordering availability" checked={isOpen} disabled={toggleDisabled} onCheckedChange={changeAvailability} />
         </div>
         <DropdownMenu>
@@ -189,7 +189,7 @@ export default function AdminShopControl() {
       </div>
       <div className="admin-shop-control__overview">
         <Card className="admin-shop-control__tile admin-shop-control__tile--hours">
-          <div className="admin-shop-control__tile-heading"><span className="admin-shop-control__icon"><Clock3 size={24} aria-hidden="true" /></span><h3>Opening hours</h3><Button variant="ghost" size="icon" aria-label="Edit opening hours" disabled={disabled} onClick={() => { setHours(saved!.hours); setPanel("hours"); setConfirm(null); }}><Pencil aria-hidden="true" /></Button></div>
+          <div className="admin-shop-control__tile-heading"><span className="admin-shop-control__icon"><Clock3 size={24} aria-hidden="true" /></span><h3>Opening hours</h3><Button variant="ghost" size="icon" aria-label="Edit opening hours" disabled={disabled} onClick={() => { setHours(saved!.hours); setPanel("hours"); setConfirm(null); setError(""); }}><Pencil aria-hidden="true" /></Button></div>
           <div className="admin-shop-control__hour-pair">
             <div><Sun size={18} aria-hidden="true" /><span>Opens</span><strong>{saved ? formatShopClock(saved.hours.opensAt) : "—"}</strong></div>
             <div><Moon size={18} aria-hidden="true" /><span>Closes</span><strong>{saved ? formatShopClock(saved.hours.closesAt) : "—"}</strong></div>
@@ -234,14 +234,29 @@ export default function AdminShopControl() {
           </div>
         </SheetContent>
       </Sheet>
-      {panel === "hours" && <Card className="admin-shop-control__block">
-        <fieldset disabled={saving}><legend>Edit opening hours</legend><div className="admin-shop-control__time-grid">
-          <div><Label htmlFor="shop-opens-at">Opens</Label><Input id="shop-opens-at" type="time" value={hours.opensAt} onChange={e => setHours(h => ({ ...h, opensAt: e.target.value }))} /></div>
-          <div><Label htmlFor="shop-closes-at">Closes</Label><Input id="shop-closes-at" type="time" value={hours.closesAt} onChange={e => setHours(h => ({ ...h, closesAt: e.target.value }))} /></div>
-        </div>{!isValidShopHours(hours) && <p role="alert">Closing time must be after opening.</p>}<div className="admin-shop-control__actions"><Button disabled={!isValidShopHours(hours) || saving} onClick={() => void save({ hours }, "Opening hours saved.")}>Save hours</Button><Button variant="outline" onClick={() => setPanel(null)}>Cancel</Button></div></fieldset>
-      </Card>}
+      <Sheet open={panel === "hours"} onOpenChange={open => { if (!open && !saving) { setPanel(null); setError(""); } }}>
+        <SheetContent side="right" showCloseButton={!saving} className="nb-shop-hours-modal motion-reduce:transition-none" overlayClassName="bg-black/40">
+          <SheetHeader className="pr-12">
+            <SheetTitle className="flex items-center gap-2 text-lg"><Clock3 size={20} aria-hidden="true"/>Edit opening hours</SheetTitle>
+            <SheetDescription>Regular hours for every day · Sydney time</SheetDescription>
+          </SheetHeader>
+          <form className="space-y-4 px-4 pb-4" onSubmit={event=>{event.preventDefault();if(isValidShopHours(hours)&&!saving)void save({hours},"Opening hours saved.");}}>
+            <fieldset disabled={saving} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <legend className="sr-only">Regular opening and closing times</legend>
+              <div className="space-y-2"><Label htmlFor="shop-opens-at">Opens</Label><Input id="shop-opens-at" type="time" required value={hours.opensAt} onChange={e=>setHours(h=>({...h,opensAt:e.target.value}))}/></div>
+              <div className="space-y-2"><Label htmlFor="shop-closes-at">Closes</Label><Input id="shop-closes-at" type="time" required value={hours.closesAt} onChange={e=>setHours(h=>({...h,closesAt:e.target.value}))}/></div>
+            </fieldset>
+            {!isValidShopHours(hours)&&<p role="alert" className="text-sm text-destructive">Closing time must be after opening.</p>}
+            {error&&<p role="alert" className="text-sm text-destructive">{error}</p>}
+            <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
+              <Button type="button" variant="outline" disabled={saving} onClick={()=>{setPanel(null);setError("");}}>Cancel</Button>
+              <Button type="submit" className="nb-shop-hours-save" disabled={!isValidShopHours(hours)||saving}>{saving?"Saving…":"Save hours"}</Button>
+            </div>
+          </form>
+        </SheetContent>
+      </Sheet>
       {confirm && !["close-today", "reopen-active", "reopen-now", "force-open"].includes(confirm) && saved && <Card className="admin-shop-control__block" role="group" aria-label="Confirm change"><h2>{confirm === "resume" ? "Resume regular hours?" : confirm === "force-open" ? "Open outside trading hours?" : confirm === "force-closed" ? "Close until further notice?" : "Cancel this closure?"}</h2><p>{confirm.startsWith("force-") ? "Stays active until regular hours resume." : "Returns to regular hours."}</p><div className="admin-shop-control__actions"><Button disabled={saving} onClick={confirmAvailability}>Confirm</Button><Button variant="outline" disabled={saving} onClick={() => setConfirm(null)}>Cancel</Button></div></Card>}
-      {error && panel !== "closure" && <><p className="admin-shop-control__error" role="alert"><CircleAlert size={16} aria-hidden="true" />{error}</p><Button variant="outline" disabled={saving || loading} onClick={() => { setPanel(null); setConfirm(null); setLoading(true); void load(); }}>Reload status</Button></>}
+      {error && panel === null && <><p className="admin-shop-control__error" role="alert"><CircleAlert size={16} aria-hidden="true" />{error}</p><Button variant="outline" disabled={saving || loading} onClick={() => { setPanel(null); setConfirm(null); setLoading(true); void load(); }}>Reload status</Button></>}
       <p className="admin-shop-control__feedback" role="status">{saving ? "Saving…" : message}</p>
     </section>
   );

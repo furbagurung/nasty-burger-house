@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mondayBbqPromotion, resolveMondayBbqPromotion } from "../app/lib/promotions/schedule.ts";
+import { mondayBbqPromotion, resolveMondayBbqPromotion } from "../app/lib/promotions/schedule";
 
 const configured = { enabled: true, squareVariationId: "test-variation", catalogueVerified: true };
 const open = { acceptingOrders: true };

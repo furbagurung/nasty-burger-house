@@ -10,7 +10,7 @@ import {
   type MenuPageCategory,
 } from "../data/menu-pages";
 import { FooterUtilityLinks } from "./footer-legal-links";
-import { MondayPromotionCard, useMondayPromotion } from "./monday-promotion-banner";
+import { MondayPromotionCard, useMondayPromotionState, type MondayOffer } from "./monday-promotion-banner";
 import { mondayDealCategory } from "../data/menu-pages";
 import MenuItemMedia from "./menu-item-media";
 import MobileBottomNav from "./mobile-bottom-nav";
@@ -19,16 +19,18 @@ import { useMenuAvailability } from "./use-menu-availability";
 type MenuCategoryPageProps = {
   category: MenuPageCategory | typeof mondayDealCategory;
   items: MenuItem[];
+  initialMondayOffer?: MondayOffer | null;
 };
 
 export default function MenuCategoryPage({
   category,
   items,
+  initialMondayOffer,
 }: MenuCategoryPageProps) {
   const categoryRailRef = useRef<HTMLElement | null>(null);
   const { soldOutIds } = useMenuAvailability();
   const soldOutSet = new Set(soldOutIds);
-  const offer = useMondayPromotion();
+  const { offer, loading, failed } = useMondayPromotionState(initialMondayOffer);
   const isMondayDeal = category.id === "monday-deal";
   const hasOffer = Boolean(offer);
   const navigation = hasOffer ? [mondayDealCategory, ...menuNavigationCategories] : menuNavigationCategories;
@@ -127,7 +129,8 @@ export default function MenuCategoryPage({
           </div>
 
           <MondayPromotionCard offer={offer} configure={isMondayDeal} />
-          {isMondayDeal && !offer && <div className="nb-theme-surface rounded-lg border p-4"><p className="nb-theme-text-primary">The Monday deal is currently unavailable.</p><Link href="/menu/burgers" className="mt-3 inline-block underline">Browse the regular menu</Link></div>}
+          {isMondayDeal && loading && <div role="status" aria-busy="true" className="nb-theme-surface rounded-lg border p-6"><p className="nb-theme-text-primary">Loading Monday deal…</p></div>}
+          {isMondayDeal && !loading && !offer && <div className="nb-theme-surface rounded-lg border p-4"><p className="nb-theme-text-primary">{failed ? "Could not load the Monday deal. Please refresh to try again." : "The Monday deal is currently unavailable."}</p>{!failed && <Link href="/menu/burgers" className="mt-3 inline-block underline">Browse the regular menu</Link>}</div>}
           <div className="catalogue-product-grid catalogue-product-grid--browse">
             {items.map((item) => (
               <Link

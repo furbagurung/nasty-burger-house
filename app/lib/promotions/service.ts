@@ -1,4 +1,6 @@
 import "server-only";
+import type { MondaySquareMapping } from "./checkout-line";
+import type { PromotionAvailability } from "./schedule";
 
 import { readPromotionSettings } from "./settings";
 import { adultDrinkChoices } from "../../data/menu";
@@ -9,7 +11,7 @@ import { mondayBbqPromotion, resolveMondayBbqPromotion, resolveMondayWalkInPromo
 import { mondayBbqSquareItemId, resolveMondayBbqVariation, resolveMondayDrinkModifiers, type CatalogObject } from "./catalogue";
 
 /** Read-only verification. Never create or modify Square catalogue objects here. */
-export async function readMondayOnlineEligibility() {
+export async function readMondayOnlineEligibility(): Promise<PromotionAvailability & { mapping?: MondaySquareMapping | null }> {
   const settings = await readPromotionSettings();
   const enabled = process.env.NBH_MONDAY_BBQ_ENABLED === "true" && settings?.enabled === true;
   const preferredId = process.env.NBH_MONDAY_BBQ_SQUARE_VARIATION_ID?.trim() || undefined;

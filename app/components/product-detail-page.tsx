@@ -133,9 +133,9 @@ export default function ProductDetailPage({ item: catalogueItem }: ProductDetail
   const soldOutSet = new Set(soldOutIds);
   const fixedCombo = catalogueItem.includedCombo === true;
   const promotion = getWeeklyPromotion(catalogueItem.id);
-  const { offer: mondayOffer, wednesdayOffer, loading: promotionLoading, banner } = useMondayPromotionState(undefined, fixedCombo);
+  const { offer: mondayOffer, wednesdayOffer, loading: promotionLoading } = useMondayPromotionState(undefined, fixedCombo);
   const offer = promotion?.weekday === "Wed" ? wednesdayOffer : mondayOffer;
-  const item = { ...catalogueItem, image: promotion?.weekday === "Wed" && banner?.day === "Wednesday" && banner.image ? banner.image : catalogueItem.image, soldOut: soldOutSet.has(catalogueItem.id) || Boolean(promotion && soldOutSet.has(promotion.baseItemId)) };
+  const item = { ...catalogueItem, image: catalogueItem.image, soldOut: soldOutSet.has(catalogueItem.id) || Boolean(promotion && soldOutSet.has(promotion.baseItemId)) };
   const category = findMenuPageCategory(item.category);
   const drinkSoldOut = (name: string) => soldOutSet.has(name.toLowerCase().replaceAll(" ", "-"));
   const [quantity, setQuantity] = useState(1);

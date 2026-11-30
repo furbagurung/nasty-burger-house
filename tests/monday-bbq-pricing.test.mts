@@ -126,3 +126,10 @@ test("Wednesday order switch independently blocks checkout without hiding the sc
  const closed=resolveWednesdayPromotion(true,{acceptingOrders:false},new Date("2026-12-02T01:00:00Z"));
  assert.equal(applyWednesdayOrderControl(closed,true,true).purchasable,false);
 });
+
+import { summarizePromotionSales, type SaleOrder } from "../app/lib/promotions/sales-summary";
+test("Promotion sales count completed website orders once and only matching promo lines",()=>{
+ const sale:SaleOrder={id:"1",reference_id:"NBH-12345678",state:"COMPLETED",closed_at:"2026-12-02T02:00:00Z",metadata:{nbh_promotion:"wednesday-peri-beast"},line_items:[{name:"Wednesday Peri Beast Combo",quantity:"2",total_money:{amount:3798,currency:"AUD"}},{name:"Nasty Fries",quantity:"1",total_money:{amount:500,currency:"AUD"}}]};
+ const report=summarizePromotionSales([sale,sale,{...sale,id:"2",state:"OPEN"},{...sale,id:"3",metadata:{}},{...sale,id:"4",closed_at:"2026-12-03T00:00:00Z"},{...sale,id:"5",reference_id:"POS"}],"2026-12-02T00:00:00Z","2026-12-03T00:00:00Z");
+ assert.equal(report.totalOrders,1);assert.equal(report.totalQuantity,2);assert.equal(report.totalRevenueCents,3798);assert.equal(report.offers[0].quantity,0);assert.equal(report.offers[1].quantity,2);
+});

@@ -3,8 +3,8 @@ import { emailBelongsToAuthenticatedAccount } from "../../lib/account-email-alia
 import { reportAdminError } from "../../lib/error-monitoring";
 import { consumeRateLimit, requestIp } from "../../lib/rate-limit";
 import { validateOrderPayload } from "../../lib/order";
-import { readMondayStandardCheckoutEligibility } from "../../lib/promotions/service";
-import { mondayCheckoutRejection } from "../../lib/promotions/schedule";
+import { readWeeklyEligibility } from "../../lib/promotions/service";
+import { weeklyCheckoutRejection } from "../../lib/promotions/schedule";
 import { readMenuAvailability, findSoldOutOrderItems } from "../../lib/menu-availability";
 import {
   createOrderDispatchPayload,

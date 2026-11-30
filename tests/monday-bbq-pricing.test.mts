@@ -45,3 +45,38 @@ test("regular and promotional combos remain separate when merging cart lines", (
   assert.equal(merged[1].quantity, 2);
   assert.equal(calculateCartSubtotal(merged), 63.97);
 });
+
+import { buildMondaySquareLine } from "../app/lib/promotions/checkout-line";
+const mappedLine = { promotionId: "monday-bbq-beast", itemId: "bbq-beast", quantity: 2, unitPrice: 18.99, combo: { selected: true, drink: "Coke" }, extras: [], removedIngredients: [], bun: "regular" };
+const mapping = { variationId: "variation-test", drinkModifiers: { Coke: "modifier-test" } };
+test("Square promotional line uses catalogue variation and zero-cost drink", () => {
+  assert.deepEqual(buildMondaySquareLine(mappedLine, mapping), { catalog_object_id: "variation-test", quantity: "2", base_price_money: { amount: 1899, currency: "AUD" }, modifiers: [{ catalog_object_id: "modifier-test", quantity: "1", base_price_money: { amount: 0, currency: "AUD" } }], note: "Monday BBQ Beast Combo · Coke" });
+});
+test("Square promotional mapping rejects missing mapping, unknown drink and wrong price", () => {
+  assert.throws(() => buildMondaySquareLine(mappedLine, null));
+  assert.throws(() => buildMondaySquareLine({ ...mappedLine, combo: { selected: true, drink: "Invalid" } }, mapping));
+  assert.throws(() => buildMondaySquareLine({ ...mappedLine, unitPrice: 1 }, mapping));
+  assert.equal(buildMondaySquareLine({ ...mappedLine, promotionId: undefined }, null), null);
+});
+
+import { resolveMondayDrinkModifiers, type CatalogObject } from "../app/lib/promotions/catalogue";
+const drinks = ["Coke", "Coke No Sugar", "Fanta", "Sprite", "Water"];
+const catalogueItem: CatalogObject = { item_data: { modifier_list_info: [{ modifier_list_id: "beverages", enabled: true }] } };
+function beverages(amount = 0): CatalogObject {
+  return { id: "beverages", type: "MODIFIER_LIST", modifier_list_data: { name: "Beverage Selection Beast Bites", modifiers: drinks.map((name, index) => ({ id: "drink-" + index, type: "MODIFIER", modifier_data: { name, modifier_list_id: "beverages", price_money: { amount, currency: "AUD" } } })) } };
+}
+test("all five drinks map uniquely to their Square modifier IDs", () => {
+  assert.deepEqual(resolveMondayDrinkModifiers(catalogueItem, [beverages()], "location", drinks), Object.fromEntries(drinks.map((name, index) => [name, "drink-" + index])));
+});
+test("paid, hidden, sold-out or duplicate beverage mappings fail closed", () => {
+  assert.equal(resolveMondayDrinkModifiers(catalogueItem, [beverages(100)], "location", drinks), null);
+  const list = beverages();
+  list.modifier_list_data!.modifiers![0].modifier_data!.location_overrides = [{ location_id: "location", sold_out: true }];
+  assert.equal(resolveMondayDrinkModifiers(catalogueItem, [list], "location", drinks), null);
+  const hidden = beverages();
+  hidden.modifier_list_data!.modifiers![0].modifier_data!.hidden_online = true;
+  assert.equal(resolveMondayDrinkModifiers(catalogueItem, [hidden], "location", drinks), null);
+  const duplicate = beverages();
+  duplicate.modifier_list_data!.modifiers!.push({ ...duplicate.modifier_list_data!.modifiers![0], id: "duplicate" });
+  assert.equal(resolveMondayDrinkModifiers(catalogueItem, [duplicate], "location", drinks), null);
+});

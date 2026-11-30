@@ -1,4 +1,6 @@
 import "server-only";
+import type { MondaySquareMapping } from "./checkout-line";
+import type { PromotionAvailability } from "./schedule";
 
 import { readPromotionSettings } from "./settings";
 import { adultDrinkChoices } from "../../data/menu";
@@ -9,7 +11,7 @@ import { mondayBbqPromotion, resolveMondayBbqPromotion, resolveMondayWalkInPromo
 import { mondayBbqSquareItemId, resolveMondayBbqVariation, resolveMondayDrinkModifiers, type CatalogObject } from "./catalogue";
 
 /** Read-only verification. Never create or modify Square catalogue objects here. */
-export async function readMondayOnlineEligibility() {
+export async function readMondayOnlineEligibility(): Promise<PromotionAvailability & { mapping?: MondaySquareMapping | null }> {
   const settings = await readPromotionSettings();
   const enabled = process.env.NBH_MONDAY_BBQ_ENABLED === "true" && settings?.enabled === true;
   const preferredId = process.env.NBH_MONDAY_BBQ_SQUARE_VARIATION_ID?.trim() || undefined;
@@ -38,11 +40,12 @@ export async function readMondayOnlineEligibility() {
     const drinkModifiers = response.object ? resolveMondayDrinkModifiers(response.object, response.related_objects ?? [], square.locationId, adultDrinkChoices) : null;
     const checkedAt = new Date();
     const shop = resolveShopStatus(control, checkedAt);
-    return resolveMondayBbqPromotion(
+    const availability = resolveMondayBbqPromotion(
       { ...config, squareVariationId: verifiedVariationId, catalogueVerified: Boolean(verifiedVariationId && drinkModifiers) },
       { acceptingOrders: shop.acceptingOrders },
       checkedAt,
     );
+    return { ...availability, mapping: availability.purchasable && verifiedVariationId && drinkModifiers ? { variationId: verifiedVariationId, drinkModifiers } : null };
   } catch {
     return resolveMondayBbqPromotion(config, { acceptingOrders: false }, new Date());
   }
@@ -60,6 +63,7 @@ export async function readMondayBbqPromotion() {
 export async function readPublicMondayBbqPromotion() {
   const availability = await readMondayBbqPromotion();
   if (!availability.visible) return null;
+  const online = await readMondayOnlineEligibility();
   return {
     id: mondayBbqPromotion.id,
     name: mondayBbqPromotion.name,
@@ -67,7 +71,6 @@ export async function readPublicMondayBbqPromotion() {
     currency: "AUD" as const,
     drinkChoices: [...adultDrinkChoices],
     earnsLoyalty: mondayBbqPromotion.earnsLoyalty,
-    // Discovery only until the promotion checkout integration is complete.
-    purchasable: false as const,
+    purchasable: online.purchasable && Boolean(online.mapping),
   };
 }

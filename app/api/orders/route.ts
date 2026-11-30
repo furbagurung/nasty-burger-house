@@ -3,6 +3,8 @@ import { emailBelongsToAuthenticatedAccount } from "../../lib/account-email-alia
 import { reportAdminError } from "../../lib/error-monitoring";
 import { consumeRateLimit, requestIp } from "../../lib/rate-limit";
 import { validateOrderPayload } from "../../lib/order";
+import { readMondayOnlineEligibility } from "../../lib/promotions/service";
+import { mondayCheckoutRejection } from "../../lib/promotions/schedule";
 import { readMenuAvailability, findSoldOutOrderItems } from "../../lib/menu-availability";
 import {
   createOrderDispatchPayload,
@@ -170,10 +172,14 @@ export async function POST(request: Request) {
     });
   }
 
-  // Promotion checkout remains locked until Square link expiry and catalogue mapping are verified.
+  // Revalidate promotional eligibility on the server, including stale carts.
+  // Existing links created on Monday may be paid later.
   if (validation.order.cart.some((line) => line.promotionId !== undefined)) {
-    return Response.json(
-      { ok: false, errors: ["The Monday BBQ Beast offer is not available for online checkout yet. Please update your cart."] },
+    const eligibility = await readMondayOnlineEligibility();
+    const rejection = mondayCheckoutRejection(eligibility, Boolean(eligibility.mapping));
+    if (rewardTierId) return Response.json({ ok: false, errors: ["Rewards cannot be redeemed together with this offer."] }, { status: 409 });
+    if (rejection) return Response.json(
+      { ok: false, errors: [rejection] },
       { status: 409, headers: { "Cache-Control": "no-store" } },
     );
   }

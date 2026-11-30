@@ -54,3 +54,12 @@ export function resolveMondayWalkInPromotion(enabled: boolean, shop: { accepting
   if (!shop.acceptingOrders) return { visible: false, purchasable: false, reason: "shop-closed" };
   return { visible: true, purchasable: false, reason: "active" };
 }
+
+/** Server checkout gate: new promotional orders require Monday eligibility; existing links may be paid later. */
+export function mondayCheckoutRejection(availability: PromotionAvailability, mappingVerified: boolean): string | null {
+  if (availability.reason === "scheduled") return "The Monday deal has ended. Remove it from your cart and choose a regular combo.";
+  if (availability.reason === "shop-closed") return "The shop is closed. Please update your cart.";
+  if (availability.reason === "disabled") return "The Monday deal is disabled. Please update your cart.";
+  if (!availability.purchasable || !mappingVerified) return "The Monday deal cannot be verified right now. Please update your cart.";
+  return null;
+}

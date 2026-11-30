@@ -59,3 +59,15 @@ test("automatic shop mode accepts Monday walk-in promotion even with preview sta
   assert.equal(resolveMondayWalkInPromotion(true, automatic, monday).visible, true);
   assert.equal(resolveMondayWalkInPromotion(true, applyScheduledClosures(status, "closed", hours, [], "2026-11-30"), monday).visible, false);
 });
+
+import { mondayCheckoutRejection } from "../app/lib/promotions/schedule";
+test("server rejects stale promotional carts after Monday and while closed or disabled", () => {
+  const tuesday = new Date("2026-11-30T13:00:00Z");
+  assert.match(mondayCheckoutRejection(resolveMondayBbqPromotion(configured, open, tuesday), true)!, /ended/);
+  assert.match(mondayCheckoutRejection(resolveMondayBbqPromotion(configured, { acceptingOrders: false }, monday), true)!, /closed/);
+  assert.match(mondayCheckoutRejection(resolveMondayBbqPromotion({ ...configured, enabled: false }, open, monday), true)!, /disabled/);
+});
+test("eligible Monday cart may create a hosted link under the approved business rule", () => {
+  assert.equal(mondayCheckoutRejection(resolveMondayBbqPromotion(configured, open, monday), true), null);
+  assert.match(mondayCheckoutRejection(resolveMondayBbqPromotion(configured, open, monday), false)!, /cannot be verified/);
+});

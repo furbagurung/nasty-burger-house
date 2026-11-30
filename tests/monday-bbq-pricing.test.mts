@@ -114,3 +114,15 @@ test("Wednesday Sydney midnight boundary and closed or disabled campaign",()=>{
  assert.ok(weeklyCheckoutRejection("wednesday-peri-beast",closed));
  assert.equal(weeklyCheckoutRejection("wednesday-peri-beast",{visible:true,purchasable:true,reason:"active"}),null);
 });
+
+import { applyWednesdayOrderControl } from "../app/lib/promotions/schedule";
+test("Wednesday order switch independently blocks checkout without hiding the scheduled banner",()=>{
+ const scheduled=resolveWednesdayPromotion(true,{acceptingOrders:true},new Date("2026-12-02T01:00:00Z"));
+ const off=applyWednesdayOrderControl(scheduled,false,true);
+ assert.equal(off.visible,true);assert.equal(off.purchasable,false);
+ assert.ok(weeklyCheckoutRejection("wednesday-peri-beast",off));
+ assert.equal(applyWednesdayOrderControl(scheduled,true,true).purchasable,true);
+ assert.equal(applyWednesdayOrderControl(scheduled,true,false).purchasable,false);
+ const closed=resolveWednesdayPromotion(true,{acceptingOrders:false},new Date("2026-12-02T01:00:00Z"));
+ assert.equal(applyWednesdayOrderControl(closed,true,true).purchasable,false);
+});

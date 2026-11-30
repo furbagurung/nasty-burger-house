@@ -54,7 +54,8 @@
     0 12px 34px rgba(0, 0, 0, 0.34);
 }
 
-.hero-carousel .hero-slide__copy .hero-title__accent {
+.hero-carousel .hero-slide__copy .hero-title__accent,
+.nb-promo-banner .nb-promo-title-red {
   display: inline;
   color: #c8102e;
   background: linear-gradient(
@@ -73,7 +74,8 @@
     drop-shadow(0 0 10px rgba(200, 16, 46, 0.24));
 }
 
-.hero-carousel .hero-slide__copy .hero-title__drip-accent {
+.hero-carousel .hero-slide__copy .hero-title__drip-accent,
+.nb-promo-banner .nb-promo-title-gold {
   display: inline;
   color: #f5c542;
   background: linear-gradient(

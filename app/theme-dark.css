@@ -589,21 +589,12 @@
 }
 .nb-promo-banner {
   color: var(--nb-promo-ink);
-  background: radial-gradient(ellipse at 86% 85%, var(--nb-promo-red) 0%, transparent 63%), linear-gradient(110deg, var(--nb-promo-canvas) 25%, var(--nb-promo-charcoal) 100%);
+  background-color: var(--nb-promo-canvas);
+  background-image: linear-gradient(90deg, rgb(18 18 18 / 88%) 0%, rgb(18 18 18 / 78%) 43%, transparent 60%), url("/images/promotion-red-background.webp"), radial-gradient(ellipse at 86% 85%, var(--nb-promo-red), var(--nb-promo-charcoal) 75%);
+  background-size: 100% 100%, cover, cover;
+  background-position: center, right center, center;
+  background-repeat: no-repeat;
   outline-color: var(--nb-promo-ink);
-}
-.nb-promo-banner::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  width: 75%;
-  height: 140%;
-  right: -24%;
-  top: -42%;
-  border: 2px solid var(--nb-promo-red);
-  border-radius: 50%;
-  transform: rotate(-18deg);
-  pointer-events: none;
 }
 .nb-promo-banner .nb-promo-pill {
   background: var(--nb-promo-button);

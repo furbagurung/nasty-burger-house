@@ -74,10 +74,10 @@ export function MondayPromotionCard({ offer, configure = false }: { offer: Offer
           </div>
           <div className="flex flex-col justify-center gap-3 p-5 sm:p-8">
             <p className="text-sm font-semibold uppercase tracking-wide">Monday deal</p>
-            <h2 className="text-2xl font-bold leading-tight">{offer.name}</h2>
+            <h2 className="nb-theme-text-primary text-2xl font-bold leading-tight sm:text-3xl">{offer.name}</h2>
             <p className="text-sm text-muted-foreground">BBQ Beast burger, fries and your choice of standard drink.</p>
-            <p className="text-3xl font-bold tabular-nums">{new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD" }).format(offer.priceCents / 100)}</p>
-            {!offer.purchasable && <p className="nb-theme-text-primary text-sm font-semibold">Monday only · Order at the counter. Online ordering for this deal is not available.</p>}
+            <p className="nb-theme-text-primary text-4xl font-bold tabular-nums">{new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD" }).format(offer.priceCents / 100)}</p>
+            {!offer.purchasable && <p className="nb-theme-text-primary text-sm font-semibold">Monday only · Online ordering for this deal is not available yet.</p>}
             {configure && !offer.purchasable && <p className="text-sm text-muted-foreground">Includes one standard drink, subject to availability.</p>}
             {configure && offer.purchasable ? <>
               <fieldset className="space-y-2" disabled={!offer.purchasable || busy}>
@@ -88,7 +88,7 @@ export function MondayPromotionCard({ offer, configure = false }: { offer: Offer
               <Button disabled={!canAdd || busy} onClick={addToCart} className="min-h-11">Add to cart · {new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD" }).format(offer.priceCents * quantity / 100)}</Button>
               {!offer.purchasable && <p className="text-sm text-muted-foreground">Online ordering for this offer is not available yet.</p>}
               {error && <p role="alert" className="text-sm">{error}</p>}
-            </> : !configure ? <Link href="/menu/monday-deal" className="text-sm font-semibold underline underline-offset-4">View Monday deal</Link> : null}
+            </> : !configure ? <Link href="/menu/monday-deal" className="inline-flex min-h-11 w-fit items-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">View Monday deal</Link> : null}
           </div>
         </CardContent>
       </Card>

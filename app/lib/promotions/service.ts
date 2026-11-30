@@ -4,12 +4,12 @@ import { readPromotionSettings } from "./settings";
 import { adultDrinkChoices } from "../../data/menu";
 import { readShopControl, resolveShopStatus } from "../shop-status";
 import { getSquareConfig, squareRequest } from "../square/api";
-import { mondayBbqPromotion, resolveMondayBbqPromotion } from "./schedule";
+import { mondayBbqPromotion, resolveMondayBbqPromotion, resolveMondayWalkInPromotion } from "./schedule";
 
 import { mondayBbqSquareItemId, resolveMondayBbqVariation, resolveMondayDrinkModifiers, type CatalogObject } from "./catalogue";
 
 /** Read-only verification. Never create or modify Square catalogue objects here. */
-export async function readMondayBbqPromotion() {
+export async function readMondayOnlineEligibility() {
   const settings = await readPromotionSettings();
   const enabled = process.env.NBH_MONDAY_BBQ_ENABLED === "true" && settings?.enabled === true;
   const preferredId = process.env.NBH_MONDAY_BBQ_SQUARE_VARIATION_ID?.trim() || undefined;
@@ -46,6 +46,15 @@ export async function readMondayBbqPromotion() {
   } catch {
     return resolveMondayBbqPromotion(config, { acceptingOrders: false }, new Date());
   }
+}
+
+export async function readMondayBbqPromotion() {
+  const settings = await readPromotionSettings();
+  const enabled = process.env.NBH_MONDAY_BBQ_ENABLED === "true" && settings?.enabled === true;
+  const control = enabled ? await readShopControl() : null;
+  const now = new Date();
+  const shop = resolveShopStatus(control, now);
+  return resolveMondayWalkInPromotion(enabled, { acceptingOrders: shop.acceptingOrders && shop.statusTone === "open" }, now);
 }
 
 export async function readPublicMondayBbqPromotion() {

@@ -44,3 +44,13 @@ export function resolveMondayBbqPromotion(
   if (!shop.acceptingOrders) return { visible: true, purchasable: false, reason: "shop-closed" };
   return { visible: true, purchasable: true, reason: "active" };
 }
+
+/** Counter-only advertising does not depend on online payment configuration. */
+export function resolveMondayWalkInPromotion(enabled: boolean, shop: { acceptingOrders: boolean }, now: Date = new Date()): PromotionAvailability {
+  if (!enabled) return { visible: false, purchasable: false, reason: "disabled" };
+  if (!Number.isFinite(now.getTime())) return { visible: false, purchasable: false, reason: "invalid-time" };
+  const weekday = new Intl.DateTimeFormat("en-AU", { timeZone: mondayBbqPromotion.timezone, weekday: "short" }).format(now);
+  if (weekday !== mondayBbqPromotion.weekday) return { visible: false, purchasable: false, reason: "scheduled" };
+  if (!shop.acceptingOrders) return { visible: false, purchasable: false, reason: "shop-closed" };
+  return { visible: true, purchasable: false, reason: "active" };
+}

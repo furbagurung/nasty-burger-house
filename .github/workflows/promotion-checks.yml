@@ -26,6 +26,16 @@ jobs:
         run: npx next typegen
       - run: npx tsc --noEmit
       - run: npx eslint app/lib/promotions app/lib/order.ts app/lib/order-dispatch.ts app/api/promotions app/api/orders 'app/admin/(workspace)/promotions'
+      - name: Compile promotion tests as CommonJS
+        run: |
+          mkdir -p .promotion-test-build
+          cp tests/monday-bbq-promotion.test.mts tests/monday-bbq-promotion-ci.test.ts
+          cp tests/monday-bbq-pricing.test.mts tests/monday-bbq-pricing-ci.test.ts
+          trap 'rm -f tests/monday-bbq-promotion-ci.test.ts tests/monday-bbq-pricing-ci.test.ts' EXIT
+          npx tsc --target ES2022 --module commonjs --moduleResolution node --esModuleInterop --skipLibCheck --strict --outDir .promotion-test-build tests/monday-bbq-promotion-ci.test.ts tests/monday-bbq-pricing-ci.test.ts
+          printf '{"type":"commonjs"}\n' > .promotion-test-build/package.json
       - name: Run promotion tests
-        run: npm exec --yes --package=tsx@4.20.6 -- tsx --test tests/monday-bbq-promotion.test.mts tests/monday-bbq-pricing.test.mts
+        run: |
+          trap 'rm -rf .promotion-test-build' EXIT
+          node --test .promotion-test-build/tests/monday-bbq-promotion-ci.test.js .promotion-test-build/tests/monday-bbq-pricing-ci.test.js
       - run: npm run build

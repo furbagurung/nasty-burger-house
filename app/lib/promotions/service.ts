@@ -5,7 +5,7 @@ import type { PromotionAvailability } from "./schedule";
 import { readPromotionSettings } from "./settings";
 import { adultDrinkChoices } from "../../data/menu";
 import { readShopControl, resolveShopStatus } from "../shop-status";
-import { getSquareConfig, squareRequest } from "../square/api";
+import { squareConfigurationState, getSquareConfig, squareRequest } from "../square/api";
 import { mondayBbqPromotion, resolveMondayBbqPromotion, resolveMondayWalkInPromotion } from "./schedule";
 
 import { mondayBbqSquareItemId, resolveMondayBbqVariation, resolveMondayDrinkModifiers, type CatalogObject } from "./catalogue";
@@ -51,6 +51,19 @@ export async function readMondayOnlineEligibility(): Promise<PromotionAvailabili
   }
 }
 
+/** Same custom-priced checkout as the regular website menu. */
+export async function readMondayStandardCheckoutEligibility() {
+  const settings = await readPromotionSettings();
+  const enabled = process.env.NBH_MONDAY_BBQ_ENABLED === "true" && settings?.enabled === true;
+  const control = enabled ? await readShopControl() : null;
+  const now = new Date();
+  const shop = resolveShopStatus(control, now);
+  const status = resolveMondayWalkInPromotion(enabled, { acceptingOrders: shop.acceptingOrders }, now);
+  if (status.reason !== "active") return status;
+  if (!squareConfigurationState().configured) return { ...status, reason: "configuration-required" as const };
+  return { ...status, purchasable: true };
+}
+
 export async function readMondayBbqPromotion() {
   const settings = await readPromotionSettings();
   const enabled = process.env.NBH_MONDAY_BBQ_ENABLED === "true" && settings?.enabled === true;
@@ -63,7 +76,7 @@ export async function readMondayBbqPromotion() {
 export async function readPublicMondayBbqPromotion() {
   const availability = await readMondayBbqPromotion();
   if (!availability.visible) return null;
-  const online = await readMondayOnlineEligibility();
+  const online = await readMondayStandardCheckoutEligibility();
   return {
     id: mondayBbqPromotion.id,
     name: mondayBbqPromotion.name,
@@ -71,6 +84,6 @@ export async function readPublicMondayBbqPromotion() {
     currency: "AUD" as const,
     drinkChoices: [...adultDrinkChoices],
     earnsLoyalty: mondayBbqPromotion.earnsLoyalty,
-    purchasable: online.purchasable && Boolean(online.mapping),
+    purchasable: online.purchasable,
   };
 }

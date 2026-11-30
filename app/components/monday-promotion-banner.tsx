@@ -1,12 +1,20 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { QuantityStepper } from "@/components/ui/quantity-stepper";
+import { adultDrinkChoices } from "../data/menu";
+import { useMenuAvailability } from "./use-menu-availability";
+import { menuItems } from "../data/menu";
+import { mergeIdenticalCartLines } from "../lib/cart-lines";
+import type { CartLine } from "../lib/order";
 import { useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 
 type Offer = { id: string; name: string; priceCents: number; purchasable: boolean };
 
-export default function MondayPromotionBanner() {
+export function useMondayPromotion() {
   const [offer, setOffer] = useState<Offer | null>(null);
   useEffect(() => {
     let stopped = false;
@@ -30,7 +38,31 @@ export default function MondayPromotionBanner() {
     window.addEventListener("focus", refresh);
     return () => { stopped = true; controller?.abort(); window.clearInterval(interval); window.removeEventListener("focus", refresh); };
   }, []);
+  return offer;
+}
+
+export default function MondayPromotionBanner({ offer, configure = false }: { offer: Offer | null; configure?: boolean }) {
+  const [drink, setDrink] = useState("");
+  const [quantity, setQuantity] = useState(1);
+  const [error, setError] = useState("");
+  const { soldOutIds } = useMenuAvailability();
+  const choices = adultDrinkChoices.filter(name => !menuItems.some(item => item.category === "drinks" && item.name === name && soldOutIds.includes(item.id)));
   if (!offer) return null;
+  const canAdd = offer.purchasable && choices.some(name => name === drink) && !soldOutIds.includes("bbq-beast");
+  async function addToCart() {
+    if (!canAdd) return;
+    try {
+      const response = await fetch("/api/promotions", { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok || !data.promotions?.some((item: Offer) => item.id === offer?.id && item.purchasable)) throw new Error("This offer is no longer available.");
+      const raw = window.localStorage.getItem("nasty-burger-cart-v2") ?? window.localStorage.getItem("nasty-burger-phase-one-cart");
+      const existing = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(existing)) throw new Error("Please reopen your cart and try again.");
+      const line: CartLine = { lineId: crypto.randomUUID(), itemId: "bbq-beast", promotionId: "monday-bbq-beast", quantity, combo: true, drink, modifiers: [], removedIngredients: [], boxBurgers: [], boxDrinks: [], bun: "regular" };
+      window.localStorage.setItem("nasty-burger-cart-v2", JSON.stringify(mergeIdenticalCartLines([...existing, line])));
+      window.location.assign("/?cart=1");
+    } catch (err) { setError(err instanceof Error ? err.message : "Unable to add this offer."); }
+  }
   return (
     <section aria-label="Monday deal" className="mx-auto w-full max-w-6xl px-4 py-4 sm:px-6">
       <Card className="nb-theme-surface overflow-hidden p-0">
@@ -43,7 +75,16 @@ export default function MondayPromotionBanner() {
             <h2 className="text-2xl font-bold leading-tight">{offer.name}</h2>
             <p className="text-sm text-muted-foreground">BBQ Beast burger, fries and your choice of standard drink.</p>
             <p className="text-3xl font-bold tabular-nums">{new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD" }).format(offer.priceCents / 100)}</p>
-            <p className="text-sm text-muted-foreground">Online ordering for this offer is not available yet.</p>
+            {configure ? <>
+              <fieldset className="space-y-2" disabled={!offer.purchasable}>
+                <legend className="text-sm font-semibold">Choose your drink</legend>
+                {choices.map(name => <label key={name} className="flex min-h-11 items-center gap-3 rounded-md border px-3 text-sm"><input type="radio" name="monday-drink" value={name} checked={drink === name} onChange={() => setDrink(name)} />{name}</label>)}
+              </fieldset>
+              <QuantityStepper label="Combo quantity" value={quantity} min={1} max={20} onChange={setQuantity} />
+              <Button disabled={!canAdd} onClick={addToCart} className="min-h-11">Add to cart · {new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD" }).format(offer.priceCents * quantity / 100)}</Button>
+              {!offer.purchasable && <p className="text-sm text-muted-foreground">Online ordering for this offer is not available yet.</p>}
+              {error && <p role="alert" className="text-sm">{error}</p>}
+            </> : <Link href="/menu/monday-deal" className="text-sm font-semibold underline underline-offset-4">View Monday deal</Link>}
           </div>
         </CardContent>
       </Card>

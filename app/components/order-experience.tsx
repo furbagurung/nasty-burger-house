@@ -969,8 +969,6 @@ export default function OrderExperience({
           </div>
         </section>
 
-        <MondayPromotionBanner />
-
         <section
           className="menu-preview"
           id="menu"
@@ -1023,6 +1021,8 @@ export default function OrderExperience({
             </Link>
           </div>
         </section>
+
+        <MondayPromotionBanner />
 
         <section
           className="popular-picks"

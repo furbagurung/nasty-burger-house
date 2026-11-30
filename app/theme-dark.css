@@ -631,3 +631,21 @@
     filter: none;
   }
 }
+
+/* Secondary campaign card: white day label, smaller controls, larger food. */
+.nb-promo-banner .nb-promo-day {
+  background: var(--nb-promo-ink);
+  color: var(--nb-promo-button);
+}
+.nb-promo-banner .nb-promo-food {
+  margin: 7px 5px 7px 0;
+}
+.nb-promo-banner .nb-promo-food img {
+  transform: scale(1.08);
+  transform-origin: center;
+}
+@media (max-width: 639px) {
+  .nb-promo-banner .nb-promo-title {
+    font-size: clamp(1rem, 5.3cqi, 1.5rem);
+  }
+}

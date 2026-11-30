@@ -745,3 +745,23 @@
 .nb-promotions-guide .nb-promotions-guide-steps { gap:12px; margin:18px 0; }
 @media (pointer:coarse) { .nb-offer-tip { width:32px; height:32px; } }
 @media (max-width:479px) { .nb-promotions-admin .nb-promotions-editor { padding:12px; } }
+
+/* Dashboard refresh — scoped to the sales overview; shared cards remain unchanged. */
+.admin-modern .nb-dashboard { --dashboard-accent:var(--admin-sidebar-active); --dashboard-tint:var(--admin-sidebar-selected); }
+.dark .admin-modern .nb-dashboard { --dashboard-accent:var(--nb-dark-accent); --dashboard-tint:var(--nb-dark-hover); }
+.nb-dashboard .nb-dashboard-heading-icon,.nb-dashboard .nb-dashboard-action-icon { display:grid; place-items:center; flex:none; width:44px; height:44px; border-radius:12px; background:var(--dashboard-tint); color:var(--dashboard-accent); }
+.nb-dashboard .nb-dashboard-heading-icon { width:48px; height:48px; }
+.admin-modern .nb-dashboard .admin-analytics-card,.admin-modern .nb-dashboard .admin-kpi-card { border-radius:16px; box-shadow:none; }
+.nb-dashboard .nb-dashboard-shop-state { border:1px solid var(--border); border-radius:999px; padding:5px 10px; font-size:12px; font-weight:600; color:var(--foreground); }
+.nb-dashboard .nb-dashboard-shop-state[data-tone=open] { color:var(--dashboard-accent); background:var(--dashboard-tint); border-color:transparent; }
+.nb-dashboard .nb-dashboard-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.admin-modern .nb-dashboard .nb-dashboard-action { min-width:0; display:flex; align-items:center; gap:10px; padding:12px; min-height:68px; border:1px solid var(--border); border-radius:14px; background:var(--card); color:var(--card-foreground); text-decoration:none; font-weight:600; font-size:14px; }
+.admin-modern .nb-dashboard .nb-dashboard-action:hover { background:var(--muted); }
+.nb-dashboard .nb-dashboard-action:focus-visible { outline:2px solid var(--dashboard-accent); outline-offset:3px; }
+.nb-dashboard .nb-dashboard-action-arrow { margin-inline-start:auto; flex:none; color:var(--muted-foreground); }
+.admin-modern .nb-dashboard .admin-sales-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.nb-dashboard .admin-kpi-value { overflow-wrap:anywhere; font-size:clamp(1rem,2.2vw,1.65rem); line-height:1.2; }
+.nb-dashboard .admin-kpi-heading { flex-wrap:wrap; gap:8px; }
+@media(min-width:768px) { .nb-dashboard .nb-dashboard-actions { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(min-width:1200px) { .nb-dashboard .nb-dashboard-actions { grid-template-columns:repeat(5,minmax(0,1fr)); } .admin-modern .nb-dashboard .admin-sales-metrics { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media(max-width:430px) { .nb-dashboard .nb-dashboard-action { padding:10px; gap:7px; } .nb-dashboard .nb-dashboard-action-icon { width:34px; height:34px; } .nb-dashboard .nb-dashboard-action-arrow { display:none; } .nb-dashboard .admin-kpi-value { font-size:clamp(1rem,4.2vw,1.25rem); } }

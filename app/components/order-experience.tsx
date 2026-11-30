@@ -35,6 +35,7 @@ import HomepageTestimonials from "./homepage-testimonials";
 import ReviewStories from "./review-stories";
 import DripPointsBanner from "./drip-points-banner";
 import LandingPromoModal from "./landing-promo-modal";
+import MondayPromotionBanner from "./monday-promotion-banner";
 import ButtonWithIcon from "@/components/ui/button-witn-icon";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import BunChoiceSelector from "./bun-choice-selector";
@@ -1074,6 +1075,8 @@ export default function OrderExperience({
             ))}
           </div>
         </section>
+
+        <MondayPromotionBanner />
 
         <section
           className="menu-preview"

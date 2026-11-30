@@ -76,8 +76,8 @@ function CompactMondayOffer({ purchasable, pending = false }: { purchasable: boo
             <span className="text-2xl font-extrabold leading-none tabular-nums text-[var(--nb-promo-ink)] sm:text-3xl">{price}</span>
             <span className="mt-1 inline-flex min-h-9 items-center rounded-full bg-[var(--nb-promo-ink)] px-3 py-2 text-xs font-semibold leading-tight text-[var(--nb-promo-charcoal)] sm:px-4 sm:text-sm">{pending ? "View deal" : purchasable ? "Order now" : "View offer"} <span aria-hidden="true" className="ml-1.5">→</span></span>
           </span>
-          <span className="relative m-2 h-28 overflow-hidden rounded-xl bg-white sm:h-40">
-            <Image src={product.image!} alt="" fill sizes="(max-width: 640px) 45vw, 420px" className="object-contain object-center" />
+          <span className="relative mr-2 h-32 overflow-hidden sm:h-44">
+            <Image src="/images/monday-bbq-beast-promo.webp" alt="" fill sizes="(max-width: 640px) 45vw, 420px" className="object-contain object-center" />
           </span>
         </Link>
       </Card>

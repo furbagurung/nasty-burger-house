@@ -22,7 +22,7 @@ export default function AdminPromotionControl({ initial }: { initial: Settings |
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Unable to save settings.");
       setSettings({ enabled: data.enabled, updatedAt: data.updatedAt });
-      setMessage("Campaign preference saved. Online checkout remains locked.");
+      setMessage("Campaign preference saved. Ordering follows Monday eligibility and shop hours.");
       router.refresh();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to save settings.");
@@ -39,7 +39,7 @@ export default function AdminPromotionControl({ initial }: { initial: Settings |
           {busy ? "Saving…" : settings?.enabled ? "Disable campaign" : "Enable campaign"}
         </Button>
       </div>
-      <p className="text-sm text-muted-foreground">This preference does not override the release safety lock or Monday trading hours.</p>
+      <p className="text-sm text-muted-foreground">This controls Monday offer availability. Banner content and visibility can be edited separately.</p>
       {message && <p role="status" className="text-sm">{message}</p>}
     </div>
   );

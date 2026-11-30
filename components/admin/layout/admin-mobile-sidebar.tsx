@@ -24,6 +24,7 @@ function WorkspaceNavigation({
             <Link
               key={id}
               href={href}
+              prefetch={null}
               onClick={onNavigate}
               className={`admin-jobtracker-nav-link${active === id ? " is-current" : ""}`}
               aria-current={active === id ? "page" : undefined}

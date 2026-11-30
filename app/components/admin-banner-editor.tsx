@@ -9,7 +9,7 @@ export default function AdminBannerEditor({initial}: {initial: BannerContent[]})
   const [banners,setBanners]=useState(initial);
   const [day,setDay]=useState(initial[0]?.day ?? "Wednesday");
   const row=banners.find(b=>b.day===day);
-  return <div className="space-y-4"><div className="flex flex-wrap gap-2">{banners.map(b=><Button key={b.day} variant={day===b.day?"default":"outline"} onClick={()=>setDay(b.day)}>{b.day} · {b.enabled?"Enabled":"Draft"}</Button>)}</div>{row?<Editor key={row.day+row.updatedAt} initial={row} onSaved={next=>setBanners(previous=>previous.map(b=>b.day===next.day?next:b))}/>:<p>Campaign database setup required.</p>}</div>;
+  return <div className="space-y-4"><div className="flex flex-wrap gap-2">{banners.map(b=><Button key={b.day} variant={day===b.day?"default":"outline"} onClick={()=>setDay(b.day)}>{b.day} · {b.enabled?"Enabled":"Draft"}</Button>)}</div>{row?<Editor key={row.day} initial={row} onSaved={next=>setBanners(previous=>previous.map(b=>b.day===next.day?next:b))}/>:<p>Campaign database setup required.</p>}</div>;
 }
 function Editor({initial,onSaved}:{initial:BannerContent;onSaved:(next:BannerContent)=>void}) {
  const [headline,setHeadline]=useState(initial.headline),[accent,setAccent]=useState(initial.accent),[price,setPrice]=useState((initial.priceCents/100).toFixed(2)),[enabled,setEnabled]=useState(initial.enabled);
@@ -41,7 +41,7 @@ function Editor({initial,onSaved}:{initial:BannerContent;onSaved:(next:BannerCon
      const response=await fetch("/api/admin/promotion-banners",{method:"PATCH",body:form});
      const data=await response.json();
      if(!response.ok||!data.banner)throw Error(data.error??"Save failed.");
-     onSaved(data.banner);
+     onSaved(data.banner);setFile(null);setMessage("Campaign saved.");
    }catch(e){setMessage(e instanceof Error?e.message:"Save failed.");}finally{setBusy(false);}
  }
  return <form className="grid gap-4 lg:grid-cols-2" onSubmit={save}>

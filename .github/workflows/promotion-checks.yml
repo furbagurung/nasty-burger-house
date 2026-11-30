@@ -1,0 +1,29 @@
+name: Promotion checks
+on:
+  pull_request:
+    paths:
+      - 'app/**'
+      - 'tests/**'
+      - 'package*.json'
+      - 'tsconfig.json'
+      - '.github/workflows/promotion-checks.yml'
+  push:
+    branches: [feat/monday-bbq-promotion]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx eslint app/lib/promotions app/lib/order.ts app/lib/order-dispatch.ts app/api/promotions app/api/orders 'app/admin/(workspace)/promotions'
+      - name: Run promotion tests
+        run: npm exec --yes --package=tsx@4.20.6 -- tsx --test tests/monday-bbq-promotion.test.mts tests/monday-bbq-pricing.test.mts
+      - run: npm run build

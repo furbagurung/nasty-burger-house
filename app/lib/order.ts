@@ -9,12 +9,15 @@ import {
   type MenuItem,
 } from "../data/menu";
 
+import { mondayBbqPromotion } from "./promotions/schedule";
+
 export type ModifierQuantity = {
   id: string;
   quantity: number;
 };
 
 export type CartLine = {
+  promotionId?: typeof mondayBbqPromotion.id;
   lineId: string;
   itemId: string;
   quantity: number;
@@ -84,6 +87,9 @@ export function describeBoxBurgers(line: CartLine, item: MenuItem): string[] {
 }
 
 export function calculateLineUnitPrice(line: CartLine, item: MenuItem) {
+  if (line.promotionId === mondayBbqPromotion.id && item.id === mondayBbqPromotion.baseItemId && line.combo) {
+    return mondayBbqPromotion.priceCents / 100;
+  }
   const modifiersTotal = line.modifiers.reduce((total, selection) => {
     const modifier = modifierChoices.find(
       (choice) => choice.id === selection.id,
@@ -261,7 +267,16 @@ function parseCartLine(value: unknown, index: number, errors: string[]) {
     return null;
   }
 
+  const promotionId = value.promotionId;
+  if (promotionId !== undefined && (promotionId !== mondayBbqPromotion.id ||
+      item.id !== mondayBbqPromotion.baseItemId || !value.combo || !drink ||
+      modifiers.length > 0 || bun !== "regular")) {
+    errors.push("The Monday BBQ Beast offer requires the standard combo without paid extras.");
+    return null;
+  }
+
   return {
+    ...(promotionId === mondayBbqPromotion.id ? { promotionId } : {}),
     lineId: value.lineId,
     itemId: item.id,
     quantity: value.quantity,

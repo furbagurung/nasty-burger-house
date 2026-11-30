@@ -48,10 +48,10 @@ function Editor({initial,onSaved}:{initial:BannerContent;onSaved:(next:BannerCon
  <div className="space-y-3">
  <label className="block space-y-1"><span>Headline</span><Input required maxLength={32} value={headline} onChange={e=>setHeadline(e.target.value)}/></label>
  <label className="block space-y-1"><span>Gold accent text</span><Input required maxLength={20} value={accent} onChange={e=>setAccent(e.target.value)}/></label>
- <label className="block space-y-1"><span>Advertised price (AUD)</span><Input type="number" min="0" max="1000" step="0.01" required value={price} readOnly={initial.day==="Monday"} onChange={e=>setPrice(e.target.value)}/></label>
+ <label className="block space-y-1"><span>Advertised price (AUD)</span><Input type="number" min="0" max="1000" step="0.01" required value={price} readOnly={initial.day==="Monday" || initial.day==="Wednesday"} onChange={e=>setPrice(e.target.value)}/></label>
  <label className="block space-y-1"><span>Combo photograph (transparent PNG or WebP)</span><Input type="file" accept="image/png,image/webp" disabled={busy} onChange={e=>void selectImage(e.target.files?.[0])}/></label>
  <label className="flex items-center gap-2"><input type="checkbox" checked={enabled} onChange={e=>setEnabled(e.target.checked)}/> Enable scheduled banner</label>
- <p className="text-sm text-muted-foreground">{initial.day==="Monday"?"Monday checkout price is fixed; the existing campaign switch still controls ordering.":"Advertising only: online checkout is not configured for this day."}</p>
+ <p className="text-sm text-muted-foreground">{initial.day==="Monday"?"Monday checkout price is fixed; the existing campaign switch still controls ordering.":initial.day==="Wednesday"?"Wednesday checkout follows the fixed A$18.99 price and shop trading hours. Upload artwork and enable to activate.":"Advertising only: online checkout is not configured for this day."}</p>
  <Button disabled={busy} type="submit">{busy?"Working…":"Save campaign"}</Button>
  {message&&<p role="status" className="text-sm">{message}</p>}
  </div>

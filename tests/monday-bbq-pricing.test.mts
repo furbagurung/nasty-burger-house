@@ -91,3 +91,26 @@ test("native Monday product always has promotional identity, fixed price and req
   assert.equal(validate([{ ...native, drink: "Invalid" }], 18.99).ok, false);
   assert.equal(validate([native], 1).ok, false);
 });
+
+import { resolveWednesdayPromotion, weeklyCheckoutRejection } from "../app/lib/promotions/schedule";
+test("Wednesday native combo requires its own identity and fixed price",()=>{
+ const wed={...line,itemId:"wednesday-peri-beast",promotionId:undefined};
+ const result=validate([wed],18.99);
+ assert.equal(result.ok,true);
+ if(result.ok) assert.equal(result.order.cart[0].promotionId,"wednesday-peri-beast");
+ for(const change of [{promotionId:"monday-bbq-beast"},{combo:false,drink:undefined},{drink:"Invalid"},{bun:"gluten-free"}]) assert.equal(validate([{...wed,...change}],18.99).ok,false);
+ assert.equal(validate([wed],1).ok,false);
+ assert.equal(validate([{...line,itemId:"peri-beast",promotionId:"wednesday-peri-beast"}],18.99).ok,false);
+});
+test("Wednesday Sydney midnight boundary and closed or disabled campaign",()=>{
+ const open={acceptingOrders:true};
+ const before=new Date("2026-12-01T12:59:59Z"),start=new Date("2026-12-01T13:00:00Z"),end=new Date("2026-12-02T13:00:00Z");
+ assert.equal(resolveWednesdayPromotion(true,open,before).visible,false);
+ assert.equal(resolveWednesdayPromotion(true,open,start).reason,"active");
+ assert.equal(resolveWednesdayPromotion(true,open,end).visible,false);
+ assert.equal(resolveWednesdayPromotion(false,open,start).visible,false);
+ const closed=resolveWednesdayPromotion(true,{acceptingOrders:false},start);
+ assert.equal(closed.visible,true);
+ assert.ok(weeklyCheckoutRejection("wednesday-peri-beast",closed));
+ assert.equal(weeklyCheckoutRejection("wednesday-peri-beast",{visible:true,purchasable:true,reason:"active"}),null);
+});

@@ -45,3 +45,16 @@ test("regular and promotional combos remain separate when merging cart lines", (
   assert.equal(merged[1].quantity, 2);
   assert.equal(calculateCartSubtotal(merged), 63.97);
 });
+
+import { buildMondaySquareLine } from "../app/lib/promotions/checkout-line";
+const mappedLine = { promotionId: "monday-bbq-beast", itemId: "bbq-beast", quantity: 2, unitPrice: 18.99, combo: { selected: true, drink: "Coke" }, extras: [], removedIngredients: [], bun: "regular" };
+const mapping = { variationId: "variation-test", drinkModifiers: { Coke: "modifier-test" } };
+test("Square promotional line uses catalogue variation and zero-cost drink", () => {
+  assert.deepEqual(buildMondaySquareLine(mappedLine, mapping), { catalog_object_id: "variation-test", quantity: "2", base_price_money: { amount: 1899, currency: "AUD" }, modifiers: [{ catalog_object_id: "modifier-test", quantity: "1", base_price_money: { amount: 0, currency: "AUD" } }], note: "Monday BBQ Beast Combo · Coke" });
+});
+test("Square promotional mapping rejects missing mapping, unknown drink and wrong price", () => {
+  assert.throws(() => buildMondaySquareLine(mappedLine, null));
+  assert.throws(() => buildMondaySquareLine({ ...mappedLine, combo: { selected: true, drink: "Invalid" } }, mapping));
+  assert.throws(() => buildMondaySquareLine({ ...mappedLine, unitPrice: 1 }, mapping));
+  assert.equal(buildMondaySquareLine({ ...mappedLine, promotionId: undefined }, null), null);
+});

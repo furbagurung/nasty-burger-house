@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CalendarDays, Clock3, Store, Plus, Pencil, CalendarCheck, ChevronLeft, ChevronRight, Play, Ellipsis, CircleAlert, Sun, Moon } from "lucide-react";
+import Image from "next/image";
+import AdminOfferTip from "./admin-offer-tip";
+import { CalendarDays, Clock3, Store, Plus, Pencil, CalendarCheck, ChevronLeft, ChevronRight, Play, Ellipsis, CircleAlert, Sun, Moon, Monitor } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
@@ -51,6 +53,10 @@ function ClosureCalendar({ today, closures, disabled, selected, onSelect }: {
   );
 }
 
+function ShopSign({open}:{open:boolean}) {
+ return <svg viewBox="0 0 100 82" width="86" height="72" aria-hidden="true"><path d="M19 34 50 8 81 34" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round"/><circle cx="50" cy="9" r="5" fill="currentColor"/><g transform="rotate(-7 50 52)"><rect x="8" y="29" width="84" height="46" rx="9" fill="currentColor"/><text x="50" y="57" textAnchor="middle" fontSize="17" fontWeight="800" fill="var(--shop-sign-ink)">{open?"OPEN":"CLOSED"}</text></g></svg>;
+}
+function ClosureArt(){return <svg viewBox="0 0 112 94" width="100" height="84" aria-hidden="true"><g transform="rotate(5 49 49)"><rect x="13" y="20" width="74" height="66" rx="12" fill="var(--shop-warm)" stroke="var(--shop-line)" strokeWidth="2"/><path d="M25 20h50a12 12 0 0 1 12 12v11H13V32a12 12 0 0 1 12-12" fill="var(--shop-accent)"/>{[32,68].map(x=><path key={x} d={`M${x} 27v-12a4 4 0 0 1 8 0v5`} stroke="var(--shop-ring)" strokeWidth="4" fill="none" strokeLinecap="round"/>)}{Array.from({length:9},(_,i)=><rect key={i} x={24+i%3*17} y={50+Math.floor(i/3)*10} width="11" height="7" rx="2" fill="var(--shop-calendar-cell)"/>)}</g><path d="m92 12 5-8m-1 20 11-3m-14 14 10 3" stroke="var(--shop-accent)" strokeWidth="4" strokeLinecap="round"/></svg>}
 export default function AdminShopControl() {
   const [saved, setSaved] = useState<Snapshot | null>(null);
   const [panel, setPanel] = useState<Panel>(null);
@@ -143,20 +149,20 @@ export default function AdminShopControl() {
     }
   }
   return (
-    <section className="admin-shop-control" aria-labelledby="shop-control-title" aria-busy={loading || saving}>
+    <section className="admin-shop-control nb-shop-refresh" aria-labelledby="shop-control-title" aria-busy={loading || saving}>
       <header className="admin-shop-control__heading">
-        <h2 id="shop-control-title">Shop management</h2>
+        <div className="nb-shop-title"><span className="admin-shop-control__icon"><Store size={26} aria-hidden="true"/></span><div><h2 id="shop-control-title">Shop</h2><p>Control opening hours and closures.</p></div></div><div className="nb-shop-header-art" aria-hidden="true"><svg viewBox="0 0 320 100" preserveAspectRatio="none"><path d="M0 100Q65 20 140 55T320 12V100Z" fill="var(--shop-warm)"/></svg><Image src="/images/monday-bbq-beast-promo.webp" width={140} height={100} alt="" className="nb-shop-header-food"/></div>
         <span className="admin-shop-control__timezone"><Clock3 size={16} aria-hidden="true" /> Sydney time</span>
       </header>
       <Card className="admin-shop-control__banner" data-tone={!available ? "unknown" : isOpen ? "open" : "closed"}>
-        <div className="admin-shop-control__banner-icon">{isOpen ? <Store size={24} aria-hidden="true" /> : <CircleAlert size={24} aria-hidden="true" />}</div>
+        <div className="admin-shop-control__banner-icon">{available ? <ShopSign open={isOpen}/> : <CircleAlert size={24} aria-hidden="true" />}</div>
         <div className="admin-shop-control__banner-copy" role="status">
           <strong>{statusTitle}</strong>
           {available && !isOpen && <p>{saved.mode === "closed" ? "Closed until reopened" : "Reopens " + (reopeningDay === saved.today ? "today" : formatShopDate(reopeningDay)) + " · " + formatShopClock(saved.hours.opensAt)}</p>}
           {available && manual && <p>Manual control</p>}
         </div>
         <div className="admin-shop-control__switch-wrap">
-          <Label htmlFor="shop-availability-switch">{!available ? "Unavailable" : isOpen ? "Open" : "Closed"}</Label>
+          <Label htmlFor="shop-availability-switch">Manual open/close <AdminOfferTip text="Changes require confirmation. Scheduled closures take priority."/></Label>
           <Switch id="shop-availability-switch" aria-label="Online ordering availability" checked={isOpen} disabled={toggleDisabled} onCheckedChange={changeAvailability} />
         </div>
         <DropdownMenu>
@@ -175,6 +181,12 @@ export default function AdminShopControl() {
         <p>{confirm === "close-today" ? "Orders stop today. Any planned closures still apply." : confirm === "reopen-active" ? "This ends all remaining days of this closure." : confirm === "force-open" ? "Stays open until you resume regular hours." : "Opens during regular hours."}</p>
         <div className="admin-shop-control__actions"><Button disabled={saving} onClick={confirmAvailability}>{confirm === "close-today" ? "Close for today" : confirm === "force-open" ? "Open manually" : "Resume regular hours"}</Button><Button disabled={saving} variant="outline" onClick={() => setConfirm(null)}>Cancel</Button></div>
       </Card>}
+      <div className="nb-shop-summary" aria-label="Shop overview">
+        <Card><h3><Clock3 size={19}/>Today’s hours</h3><div className="nb-shop-summary-value">{saved ? formatShopClock(saved.hours.opensAt)+" – "+formatShopClock(saved.hours.closesAt):"—"}</div></Card>
+        <Card><h3><CalendarDays size={19}/>Weekly hours</h3><div className="nb-shop-summary-value">Every day</div></Card>
+        <Card><h3><CalendarCheck size={19}/>Scheduled closures</h3><div className="nb-shop-summary-value">{saved ? upcoming.length : "—"}</div></Card>
+        <Card><h3><Monitor size={19}/>Customer view</h3><div className="nb-shop-summary-value">{available?saved.status.statusLabel:"Unavailable"}</div></Card>
+      </div>
       <div className="admin-shop-control__overview">
         <Card className="admin-shop-control__tile admin-shop-control__tile--hours">
           <div className="admin-shop-control__tile-heading"><span className="admin-shop-control__icon"><Clock3 size={24} aria-hidden="true" /></span><h3>Opening hours</h3><Button variant="ghost" size="icon" aria-label="Edit opening hours" disabled={disabled} onClick={() => { setHours(saved!.hours); setPanel("hours"); setConfirm(null); }}><Pencil aria-hidden="true" /></Button></div>
@@ -182,18 +194,19 @@ export default function AdminShopControl() {
             <div><Sun size={18} aria-hidden="true" /><span>Opens</span><strong>{saved ? formatShopClock(saved.hours.opensAt) : "—"}</strong></div>
             <div><Moon size={18} aria-hidden="true" /><span>Closes</span><strong>{saved ? formatShopClock(saved.hours.closesAt) : "—"}</strong></div>
           </div>
-          <p>Every day</p>
+          <ul className="nb-shop-week">{["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(day=><li key={day}><span>{day}</span><strong>{saved?formatShopClock(saved.hours.opensAt)+" – "+formatShopClock(saved.hours.closesAt):"—"}</strong></li>)}</ul><p>Same regular hours every day. Closures override these hours.</p>
         </Card>
         <Card className="admin-shop-control__tile admin-shop-control__tile--closures">
           <div className="admin-shop-control__tile-heading"><span className="admin-shop-control__icon"><CalendarDays size={24} aria-hidden="true" /></span><h3>Scheduled closures</h3><span className="admin-shop-control__count" aria-label="Planned closures">{saved ? upcoming.length : "—"}</span></div>
           <div className="admin-shop-control__actions"><Button disabled={disabled} onClick={() => startClosure()}><Plus size={18} aria-hidden="true" />Schedule closure</Button></div>
-        {upcoming.length === 0 ? <div className="admin-shop-control__empty"><span className="admin-shop-control__empty-icon"><CalendarCheck size={36} strokeWidth={1.5} aria-hidden="true" /></span><strong>{saved ? "No upcoming closures." : "Closures unavailable"}</strong></div> : <ul className="admin-shop-control__list">{upcoming.map(item => <li key={item.id}>
+        {upcoming.length === 0 ? <div className="admin-shop-control__empty"><span className="admin-shop-control__empty-icon"><ClosureArt/></span><strong>{saved ? "No upcoming closures." : "Closures unavailable"}</strong></div> : <ul className="admin-shop-control__list">{upcoming.map(item => <li key={item.id}>
           <div className="admin-shop-control__date" aria-hidden="true"><span>{new Intl.DateTimeFormat("en-AU", { month: "short", timeZone: "UTC" }).format(new Date(item.start + "T12:00:00Z"))}</span><strong>{item.start.slice(8, 10)}</strong></div>
           <div className="admin-shop-control__closure-copy"><strong>{item.reason || (item.start === item.end ? "Day off" : "Scheduled break")}</strong>{item === active && <span className="admin-shop-control__active">Active</span>}<p>{formatShopDate(item.start)}{item.start !== item.end && " – " + formatShopDate(item.end)}</p><p className="admin-shop-control__return"><CalendarCheck size={16} aria-hidden="true" />Reopens {formatShopDate(closureReopeningDate(item, upcoming))}{saved && " · " + formatShopClock(saved.hours.opensAt)}</p></div>
           <div className="admin-shop-control__actions">{item.start >= (saved?.today ?? "") && <Button disabled={disabled} variant="outline" onClick={() => startClosure(item)}><Pencil size={16} aria-hidden="true" />Edit</Button>}<Button disabled={disabled} variant="outline" onClick={() => { setPanel(null); setConfirm(item.id); }}>Cancel closure</Button></div>
         </li>)}</ul>}
 
         </Card>
+        <Card className="admin-shop-control__tile nb-shop-preview"><div className="admin-shop-control__tile-heading"><span className="admin-shop-control__icon"><Monitor size={24} aria-hidden="true"/></span><h3>Customer view</h3></div><p>Preview of saved online ordering status.</p><div className="nb-shop-preview-art"><Image src="/images/monday-bbq-beast-promo.webp" alt="" width={200} height={160}/><div><small>NASTY BURGER HOUSE</small><strong>{available?saved.status.statusLabel:"Status unavailable"}</strong><p>{available?saved.status.notice:"Reload to check the current status."}</p></div></div></Card>
       </div>
       <Sheet open={panel === "closure"} onOpenChange={open => { if (!open && !saving) setPanel(null); }}>
         <SheetContent side="right" showCloseButton={!saving} className="admin-shop-control admin-shop-control__sheet">

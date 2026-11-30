@@ -35,8 +35,8 @@ export default function MondayPromotionBanner() {
     <section aria-label="Monday deal" className="mx-auto w-full max-w-6xl px-4 py-4 sm:px-6">
       <Card className="nb-theme-surface overflow-hidden p-0">
         <CardContent className="grid gap-0 p-0 sm:grid-cols-2">
-          <div className="relative min-h-44 sm:min-h-56">
-            <Image src="/images/final-menu-photo/bbq-beast-smoked.jpg" alt="BBQ Beast burger" fill sizes="(max-width: 640px) 100vw, 50vw" className="object-cover" />
+          <div className="relative aspect-[4/3] overflow-hidden bg-white sm:aspect-auto sm:min-h-64">
+            <Image src="/images/monday-bbq-beast-combo.webp" alt="BBQ Beast burger with seasoned fries and a can of Coke" fill sizes="(max-width: 640px) 100vw, 50vw" className="object-contain" />
           </div>
           <div className="flex flex-col justify-center gap-3 p-5 sm:p-8">
             <p className="text-sm font-semibold uppercase tracking-wide">Monday deal</p>

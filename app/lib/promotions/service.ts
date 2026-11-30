@@ -63,6 +63,7 @@ export async function readMondayBbqPromotion() {
 export async function readPublicMondayBbqPromotion() {
   const availability = await readMondayBbqPromotion();
   if (!availability.visible) return null;
+  const online = await readMondayOnlineEligibility();
   return {
     id: mondayBbqPromotion.id,
     name: mondayBbqPromotion.name,
@@ -70,7 +71,6 @@ export async function readPublicMondayBbqPromotion() {
     currency: "AUD" as const,
     drinkChoices: [...adultDrinkChoices],
     earnsLoyalty: mondayBbqPromotion.earnsLoyalty,
-    // Discovery only until the promotion checkout integration is complete.
-    purchasable: false as const,
+    purchasable: online.purchasable && Boolean(online.mapping),
   };
 }

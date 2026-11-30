@@ -1,5 +1,5 @@
 import { menuItems, modifierChoices } from "../data/menu";
-import { mondayBbqPromotion } from "./promotions/schedule";
+import { getWeeklyPromotion } from "./promotions/schedule";
 import { calculateEarnedDripPoints } from "./loyalty";
 import {
   calculateLineUnitPrice,
@@ -70,7 +70,7 @@ export function createOrderDispatchPayload(
       return {
         lineId: line.lineId,
         itemId: item.id,
-        name: line.promotionId === mondayBbqPromotion.id ? mondayBbqPromotion.name : item.name,
+        name: getWeeklyPromotion(line.promotionId)?.name ?? item.name,
         ...(line.promotionId ? { promotionId: line.promotionId } : {}),
         quantity: line.quantity,
         unitPrice,

@@ -58,3 +58,25 @@ test("Square promotional mapping rejects missing mapping, unknown drink and wron
   assert.throws(() => buildMondaySquareLine({ ...mappedLine, unitPrice: 1 }, mapping));
   assert.equal(buildMondaySquareLine({ ...mappedLine, promotionId: undefined }, null), null);
 });
+
+import { resolveMondayDrinkModifiers, type CatalogObject } from "../app/lib/promotions/catalogue";
+const drinks = ["Coke", "Coke No Sugar", "Fanta", "Sprite", "Water"];
+const catalogueItem: CatalogObject = { item_data: { modifier_list_info: [{ modifier_list_id: "beverages", enabled: true }] } };
+function beverages(amount = 0): CatalogObject {
+  return { id: "beverages", type: "MODIFIER_LIST", modifier_list_data: { name: "Beverage Selection Beast Bites", modifiers: drinks.map((name, index) => ({ id: "drink-" + index, type: "MODIFIER", modifier_data: { name, modifier_list_id: "beverages", price_money: { amount, currency: "AUD" } } })) } };
+}
+test("all five drinks map uniquely to their Square modifier IDs", () => {
+  assert.deepEqual(resolveMondayDrinkModifiers(catalogueItem, [beverages()], "location", drinks), Object.fromEntries(drinks.map((name, index) => [name, "drink-" + index])));
+});
+test("paid, hidden, sold-out or duplicate beverage mappings fail closed", () => {
+  assert.equal(resolveMondayDrinkModifiers(catalogueItem, [beverages(100)], "location", drinks), null);
+  const list = beverages();
+  list.modifier_list_data!.modifiers![0].modifier_data!.location_overrides = [{ location_id: "location", sold_out: true }];
+  assert.equal(resolveMondayDrinkModifiers(catalogueItem, [list], "location", drinks), null);
+  const hidden = beverages();
+  hidden.modifier_list_data!.modifiers![0].modifier_data!.hidden_online = true;
+  assert.equal(resolveMondayDrinkModifiers(catalogueItem, [hidden], "location", drinks), null);
+  const duplicate = beverages();
+  duplicate.modifier_list_data!.modifiers!.push({ ...duplicate.modifier_list_data!.modifiers![0], id: "duplicate" });
+  assert.equal(resolveMondayDrinkModifiers(catalogueItem, [duplicate], "location", drinks), null);
+});

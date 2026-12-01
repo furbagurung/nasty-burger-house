@@ -1,0 +1,41 @@
+name: Dependency security audit
+on:
+  pull_request:
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/dependency-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Audit locked dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audit
+          for scope in full runtime; do
+            args=()
+            if [ "$scope" = runtime ]; then args+=(--omit=dev); fi
+            rc=0
+            npm audit --package-lock-only --json "${args[@]}" > "audit/$scope.json" || rc=$?
+            node -e 'const a=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); if(a.error || !a.metadata || !a.vulnerabilities) throw Error("Audit report unavailable"); console.log(JSON.stringify(a,null,2));' "audit/$scope.json"
+            echo "Audit exit status: $rc"
+          done
+      - name: Upload audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-security-audit
+          path: audit/*.json
+          retention-days: 7

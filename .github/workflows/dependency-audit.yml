@@ -1,0 +1,107 @@
+name: Dependency security audit
+on:
+  pull_request:
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/dependency-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Audit locked dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audit
+          for scope in full runtime; do
+            args=()
+            if [ "$scope" = runtime ]; then args+=(--omit=dev); fi
+            rc=0
+            npm audit --package-lock-only --json "${args[@]}" > "audit/$scope.json" || rc=$?
+            node -e 'const a=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); if(a.error || !a.metadata || !a.vulnerabilities) throw Error("Audit report unavailable"); console.log(JSON.stringify(a,null,2));' "audit/$scope.json"
+            echo "Audit exit status: $rc"
+          done
+      - name: Upload audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-security-audit
+          path: audit/*.json
+          retention-days: 7
+
+  next-patch-candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate Next.js security patch candidate
+        run: |
+          npm view next@16.4.5 version
+          npm view eslint-config-next@16.4.5 version
+          npm install --package-lock-only --ignore-scripts --save-exact next@16.4.5
+          npm install --package-lock-only --ignore-scripts --save-dev --save-exact eslint-config-next@16.4.5
+          git diff --stat -- package.json package-lock.json
+          node <<'NODE'
+          const fs = require('node:fs');
+          const {execFileSync} = require('node:child_process');
+          const before = JSON.parse(execFileSync('git',['show','HEAD:package-lock.json'],{encoding:'utf8'}));
+          const after = JSON.parse(fs.readFileSync('package-lock.json','utf8'));
+          const manifest = JSON.parse(fs.readFileSync('package.json','utf8'));
+          for (const item of Object.values(after.packages)) {
+            if (item.resolved && !item.resolved.startsWith('https://registry.npmjs.org/')) throw Error('Unexpected package registry');
+          }
+          console.log('CANDIDATE_MANIFEST '+JSON.stringify(manifest));
+          const {packages,...top} = after;
+          console.log('CANDIDATE_LOCK_TOP '+JSON.stringify(top));
+          for (const key of new Set([...Object.keys(before.packages),...Object.keys(packages)])) {
+            if (JSON.stringify(before.packages[key])!==JSON.stringify(packages[key])) {
+              console.log('CANDIDATE_LOCK_DELTA '+JSON.stringify([key,packages[key]??null]));
+            }
+          }
+          console.log('CANDIDATE_LOCK_COUNT '+Object.keys(packages).length);
+          NODE
+      - name: Verify production dependency audit
+        run: npm audit --package-lock-only --omit=dev --audit-level=low
+      - name: Upload generated manifest and lockfile
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: next-security-patch-candidate
+          path: |
+            package.json
+            package-lock.json
+          retention-days: 7
+      - run: npm ci
+      - name: Generate Next.js route types
+        run: npx next typegen
+      - run: npx tsc --noEmit
+      - run: npx eslint features/admin/menu/components/menu-management.tsx app/components/admin-shop-control.tsx features/admin/reviews/components/review-dashboard.tsx features/admin/customers/components/customer-dashboard.tsx features/admin/customers/components/customer-columns.tsx features/admin/customers/components/customer-data-table.tsx features/admin/orders/components/restaurant-order-history.tsx features/admin/analytics/components/traffic-analytics-section.tsx 'app/admin/(workspace)/analytics/page.tsx' app/lib/admin-auth.ts app/lib/admin-customers.ts 'app/admin/(workspace)/loading.tsx' components/macos-sidebar.tsx components/admin/layout/admin-mobile-sidebar.tsx features/admin/dashboard/components/sales-overview.tsx 'app/admin/(workspace)/page.tsx' app/lib/promotions app/lib/order.ts app/lib/order-dispatch.ts app/api/promotions app/api/orders app/api/admin/promotions app/api/admin/promotion-banners app/components/admin-promotion-sales.tsx app/components/menu-item-media.tsx app/components/admin-banner-editor.tsx app/components/admin-promotions-guide.tsx app/components/admin-offer-tip.tsx app/components/monday-promotion-banner.tsx app/components/menu-category-page.tsx app/components/admin-promotion-control.tsx app/menu/monday-deal app/lib/cart-lines.ts 'app/admin/(workspace)/promotions'
+      - name: Compile promotion tests as CommonJS
+        run: |
+          mkdir -p .promotion-test-build
+          cp tests/monday-bbq-promotion.test.mts tests/monday-bbq-promotion-ci.test.ts
+          cp tests/monday-bbq-pricing.test.mts tests/monday-bbq-pricing-ci.test.ts
+          trap 'rm -f tests/monday-bbq-promotion-ci.test.ts tests/monday-bbq-pricing-ci.test.ts' EXIT
+          npx tsc --target ES2022 --module commonjs --moduleResolution node --esModuleInterop --skipLibCheck --strict --outDir .promotion-test-build tests/monday-bbq-promotion-ci.test.ts tests/monday-bbq-pricing-ci.test.ts
+          printf '{"type":"commonjs"}\n' > .promotion-test-build/package.json
+      - name: Run promotion tests
+        run: |
+          trap 'rm -rf .promotion-test-build' EXIT
+          node --test .promotion-test-build/tests/monday-bbq-promotion-ci.test.js .promotion-test-build/tests/monday-bbq-pricing-ci.test.js
+      - run: npm run build

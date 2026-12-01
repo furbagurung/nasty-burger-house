@@ -53,11 +53,37 @@ jobs:
       - name: Generate compatible development dependency patch candidate
         run: |
           # Only apply semver-compatible fixes; do not use --force.
+          npm ls --omit=dev --all --package-lock-only --json > /tmp/runtime-tree-before.json
           rc=0
           npm audit fix --package-lock-only --ignore-scripts || rc=$?
           echo "Compatible audit fix exit status: $rc"
+          # npm may refresh shared packages while resolving development dependencies.
+          # Keep the original runtime entries and validate the resulting dependency graph.
+          node <<'NODE'
+          const fs = require('node:fs');
+          const {execFileSync} = require('node:child_process');
+          const {isDeepStrictEqual} = require('node:util');
+          const before = JSON.parse(execFileSync('git',['show','HEAD:package-lock.json'],{encoding:'utf8'}));
+          const after = JSON.parse(fs.readFileSync('package-lock.json','utf8'));
+          for (const [key,item] of Object.entries(after.packages)) {
+            if (key && !item.dev && (!before.packages[key] || before.packages[key].dev)) {
+              throw Error('New or promoted runtime dependency requires review: '+key);
+            }
+          }
+          for (const [key,item] of Object.entries(before.packages)) {
+            if (key && !item.dev && !isDeepStrictEqual(item,after.packages[key])) {
+              if (!after.packages[key] || after.packages[key].dev) throw Error('Runtime dependency removed or demoted: '+key);
+              console.log('Preserve existing runtime dependency: '+key+' ('+item.version+' instead of '+after.packages[key].version+')');
+              after.packages[key] = item;
+            }
+          }
+          fs.writeFileSync('package-lock.json',JSON.stringify(after,null,2)+'\n');
+          NODE
+          npm ls --all --package-lock-only > /tmp/candidate-tree.txt
+          npm ls --omit=dev --all --package-lock-only --json > /tmp/runtime-tree-after.json
+          node -e 'const fs=require("node:fs");const assert=require("node:assert/strict");assert.deepStrictEqual(JSON.parse(fs.readFileSync("/tmp/runtime-tree-before.json")),JSON.parse(fs.readFileSync("/tmp/runtime-tree-after.json")));console.log("Runtime dependency tree unchanged");'
           npm audit --package-lock-only --json > /tmp/dev-candidate-audit.json || true
-          node -e 'const a=JSON.parse(require("fs").readFileSync("/tmp/dev-candidate-audit.json","utf8"));if(a.error||!a.metadata||!a.vulnerabilities)throw Error("Audit unavailable");console.log("CANDIDATE_AUDIT "+JSON.stringify(a));'
+          node -e 'const a=JSON.parse(require("fs").readFileSync("/tmp/dev-candidate-audit.json","utf8"));if(a.error||!a.metadata||!a.vulnerabilities)throw Error("Audit unavailable");console.log("CANDIDATE_AUDIT "+JSON.stringify(a));if(a.metadata.vulnerabilities.total!==0)throw Error("Remaining vulnerabilities require review");'
           git diff --stat -- package.json package-lock.json
           node <<'NODE'
           const fs = require('node:fs');
@@ -68,7 +94,7 @@ jobs:
           const original = JSON.parse(execFileSync('git',['show','HEAD:package.json'],{encoding:'utf8'}));
           if (JSON.stringify(original.dependencies)!==JSON.stringify(manifest.dependencies)) throw Error('Runtime manifest changed');
           for (const [key, item] of Object.entries(before.packages)) {
-            if (key && !item.dev && JSON.stringify(item)!==JSON.stringify(after.packages[key])) throw Error('Runtime dependency changed: '+key);
+            if (key && !item.dev && !require('node:util').isDeepStrictEqual(item,after.packages[key])) throw Error('Runtime dependency changed: '+key);
           }
           for (const [key,item] of Object.entries(after.packages)) {
             if (key && !item.dev && !before.packages[key]) throw Error('New runtime dependency: '+key);

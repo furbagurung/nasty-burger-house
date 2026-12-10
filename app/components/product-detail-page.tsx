@@ -14,6 +14,8 @@ import { useEffect, useState } from "react";
 import {
   adultDrinkChoices,
   getComboUpgradePrice,
+  monthlyBeastId,
+  monthlyBeastBaseId,
   glutenFreeBunPrice,
   kidsDrinkChoices,
   menuItems,
@@ -133,9 +135,9 @@ export default function ProductDetailPage({ item: catalogueItem }: ProductDetail
   const soldOutSet = new Set(soldOutIds);
   const fixedCombo = catalogueItem.includedCombo === true;
   const promotion = getWeeklyPromotion(catalogueItem.id);
-  const { offer: mondayOffer, wednesdayOffer, productImages, loading: promotionLoading } = useMondayPromotionState(undefined, fixedCombo);
+  const { offer: mondayOffer, wednesdayOffer, productImages, loading: promotionLoading } = useMondayPromotionState(undefined, Boolean(promotion));
   const offer = promotion?.weekday === "Wed" ? wednesdayOffer : mondayOffer;
-  const item = { ...catalogueItem, image: promotion ? productImages?.[promotion.id] || catalogueItem.image : catalogueItem.image, soldOut: soldOutSet.has(catalogueItem.id) || Boolean(promotion && soldOutSet.has(promotion.baseItemId)) };
+  const item = { ...catalogueItem, image: promotion ? productImages?.[promotion.id] || catalogueItem.image : catalogueItem.image, soldOut: soldOutSet.has(catalogueItem.id) || Boolean(promotion && soldOutSet.has(promotion.baseItemId)) || (catalogueItem.id === monthlyBeastId && soldOutSet.has(monthlyBeastBaseId)) };
   const category = findMenuPageCategory(item.category);
   const drinkSoldOut = (name: string) => soldOutSet.has(name.toLowerCase().replaceAll(" ", "-"));
   const [quantity, setQuantity] = useState(1);
@@ -326,7 +328,7 @@ export default function ProductDetailPage({ item: catalogueItem }: ProductDetail
   }
 
   function addToCart() {
-    if (fixedCombo && !offer?.purchasable) { setSelectionError("The weekly deal is not currently available."); return; }
+    if (promotion && !offer?.purchasable) { setSelectionError("The weekly deal is not currently available."); return; }
     if (!availabilityReady) {
       setSelectionError("We could not verify stock yet. Please try again shortly.");
       return;
@@ -629,7 +631,7 @@ export default function ProductDetailPage({ item: catalogueItem }: ProductDetail
               </section>
             )}
 
-            {fixedCombo && (promotionLoading || !offer?.purchasable) ? (
+            {promotion && (promotionLoading || !offer?.purchasable) ? (
               <p role="status" className="rounded-lg bg-muted p-4 text-sm text-foreground">{promotionLoading ? "Checking availability…" : promotion?.weekday === "Wed" ? "Available on Wednesdays during opening hours." : "Available on Mondays during opening hours."}</p>
             ) : !availabilityReady ? (
               <p role="status" className="rounded-lg bg-muted p-4 text-sm font-medium text-foreground">

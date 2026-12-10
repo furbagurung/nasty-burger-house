@@ -11,6 +11,9 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
   adultDrinkChoices,
   getComboUpgradePrice,
+  monthlyBeastId,
+  monthlyBeastBaseId,
+  nashvilleImage,
   glutenFreeBunPrice,
   kidsDrinkChoices,
   modifierChoices,
@@ -99,13 +102,13 @@ const heroSlides: HeroSlide[] = [
   },
   {
     id: "monthly",
-    eyebrow: "Coming Soon",
-    title: "Beast of the Month",
-    description: "New Beast coming soon.",
-    image: "/images/bbq-beast-hero.webp",
-    imageAlt: "BBQ burger with beef patties, cheese and smoky BBQ Sauce",
-    ctaLabel: "Coming Soon",
-    action: "monthly",
+    eyebrow: "Beast of the Month",
+    title: "Nashville Chicken Combo",
+    description: "Nashville Chicken Burger, fries and a drink · A$17.99.",
+    image: nashvilleImage,
+    imageAlt: "Nashville Chicken Burger",
+    ctaLabel: "Order Now",
+    href: `/product/${monthlyBeastId}`,
   },
   {
     id: "beast-burgers",
@@ -243,7 +246,7 @@ export default function OrderExperience({
   const reducedMotion = useReducedMotion();
   const mobileCart = useMobileCart();
   const transitions = drawerMotion(reducedMotion !== false, mobileCart);
-  const [activeHeroSlide, setActiveHeroSlide] = useState(0);
+  const [activeHeroSlide, setActiveHeroSlide] = useState(1);
   const [isHeroPaused, setIsHeroPaused] = useState(false);
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
   const [modifierQuantities, setModifierQuantities] = useState<
@@ -315,7 +318,7 @@ export default function OrderExperience({
       0,
     );
     return (
-      selectedItem.price + modifiersTotal + (isCombo ? getComboUpgradePrice(selectedItem) : 0) +
+      selectedItem.price + modifiersTotal + (isCombo && !selectedItem.includedCombo ? getComboUpgradePrice(selectedItem) : 0) +
       calculateBunUpgradePrice(
         selectedItem.category === "burgers" || selectedItem.id === "monster-cheese" ? bun : undefined,
         selectedItem.boxConfig ? [...boxBuns, ...fixedBoxBuns] : undefined,
@@ -404,13 +407,14 @@ export default function OrderExperience({
         setIsCartOpen(false);
         setIsLoyaltyOpen(false);
         if (
-          requestedItem.id !== "bbq-beast" &&
+          requestedItem.id !== monthlyBeastId &&
           window.sessionStorage.getItem(MONTHLY_SEEN_KEY) !== "1"
         ) {
           setPendingItem(requestedItem);
           setIsMonthlyOpen(true);
           window.sessionStorage.setItem(MONTHLY_SEEN_KEY, "1");
         } else {
+          setIsCombo(requestedItem.includedCombo === true);
           setSelectedItem(requestedItem);
           setIsMonthlyOpen(false);
         }
@@ -580,7 +584,7 @@ export default function OrderExperience({
       setSelectionError("We could not verify stock yet. Please try again shortly.");
       return;
     }
-    if (soldOutSet.has(selectedItem.id)) {
+    if (soldOutSet.has(selectedItem.id) || (selectedItem.id === monthlyBeastId && soldOutSet.has(monthlyBeastBaseId))) {
       setSelectionError("This item is sold out. Please select another product.");
       return;
     }
@@ -791,7 +795,7 @@ export default function OrderExperience({
   const allowedModifiers = modifierChoices.filter((modifier) =>
     selectedItem?.modifierIds?.includes(modifier.id),
   );
-  const monthlyItem = items.find((item) => item.id === "bbq-beast");
+  const monthlyItem = items.find((item) => item.id === monthlyBeastId);
   const soloBox = items.find((item) => item.id === "solo-beast-box");
 
   return (
@@ -876,8 +880,7 @@ export default function OrderExperience({
                     <h2>{renderHeroTitle(slide.title)}</h2>
                   )}
                   <p>{slide.description}</p>
-                  {slide.id !== "monthly" && (
-                    <div className="hero-actions">
+                  <div className="hero-actions">
                       {slide.href ? (
                         <ButtonWithIcon
                           href={slide.href}
@@ -903,7 +906,6 @@ export default function OrderExperience({
                         </ButtonWithIcon>
                       )}
                     </div>
-                  )}
                   <div className="hero-carousel__controls">
                     <button
                       type="button"
@@ -985,13 +987,13 @@ export default function OrderExperience({
             </Link>
           </div>
           <div className="menu-preview__grid">
-            <div
-              className="menu-preview-card menu-preview-card--featured is-disabled"
-              aria-disabled="true"
+            <Link
+              className="menu-preview-card menu-preview-card--featured"
+              href="/beast-of-the-month"
             >
               <span>01</span>
               <strong>Beast of the Month</strong>
-            </div>
+            </Link>
             <Link
               className="menu-preview-card menu-preview-card--burgers"
               href="/menu/burgers"
@@ -1541,7 +1543,7 @@ export default function OrderExperience({
             </button>
             <p className="eyebrow">Before you choose</p>
             <h2 id="monthly-modal-title">Meet this month&apos;s beast.</h2>
-            <h3>BBQ Beast · {formatPrice(monthlyItem.price)}</h3>
+            <h3>{monthlyItem.name} · {formatPrice(monthlyItem.price)}</h3>
             <p>{monthlyItem.description}</p>
             <div className="modal-actions">
               <ButtonWithIcon
@@ -1554,7 +1556,7 @@ export default function OrderExperience({
                 tone="red"
                 onClick={() => continueAfterMonthly(monthlyItem)}
               >
-                Try BBQ Beast
+                Try Nashville Combo
               </ButtonWithIcon>
             </div>
           </section>

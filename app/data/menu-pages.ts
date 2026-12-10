@@ -1,4 +1,4 @@
-import type { MenuCategoryId } from "./menu";
+import { nashvilleImage, type MenuCategoryId } from "./menu";
 
 export type MenuPageCategory = {
   id: MenuCategoryId;
@@ -9,6 +9,7 @@ export type MenuPageCategory = {
 };
 
 export const menuPageCategories: MenuPageCategory[] = [
+  { id: "monthly-deal", label: "Beast of the Month", shortLabel: "★", image: nashvilleImage, description: "Nashville Chicken Burger, fries and a drink for A$17.99." },
   {
     id: "featured",
     label: "Featured",
@@ -55,7 +56,7 @@ export const menuPageCategories: MenuPageCategory[] = [
     shortLabel: "V",
     image: "/images/final-menu-photo/green-beast-v2.jpg",
     description:
-      "Green Beast, Nasty Fries and Dirty Eggplant — the vegetarian Nasty favourites.",
+      "Vegi Beast, Nasty Fries and Dirty Eggplant — the vegetarian Nasty favourites.",
   },
   {
     id: "sweet",
@@ -74,6 +75,7 @@ export const menuPageCategories: MenuPageCategory[] = [
 ];
 
 const menuNavigationIds: MenuCategoryId[] = [
+  "monthly-deal",
   "beast-boxes",
   "burgers",
   "loaded-sides",

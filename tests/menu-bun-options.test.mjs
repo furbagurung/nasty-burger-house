@@ -189,3 +189,23 @@ test("menu v1.4.0 confirmed prices and meal upgrades match server checkout", () 
   assert.equal(fries.price, 10);
   assert.equal(calculateLineUnitPrice(lineFor(fries.id, { combo: true, drink: "Coke" }), fries), 16.99);
 });
+
+
+test("Nashville items have confirmed prices and monthly combo requires a drink without a surcharge", () => {
+  const burger = menuItems.find(item => item.id === "nashville-chicken-burger");
+  const box = menuItems.find(item => item.id === "nashville-tenderloin-box");
+  const combo = menuItems.find(item => item.id === "nashville-chicken-combo");
+  assert.equal(burger.price, 13.95);
+  assert.equal(box.price, 15.50);
+  assert.equal(combo.price, 17.99);
+  assert.equal(burger.image, box.image);
+  assert.equal(box.image, combo.image);
+  assert.equal(menuItems.find(item => item.id === "green-beast").name, "Vegi Beast");
+  const valid = lineFor(combo.id, { combo: true, drink: "Coke" });
+  assert.equal(calculateCartSubtotal([valid]), 17.99);
+  assert.equal(validateOrderPayload(payload([valid])).ok, true);
+  assert.equal(validateOrderPayload(payload([lineFor(combo.id)])).ok, false);
+  assert.equal(validateOrderPayload(payload([lineFor(combo.id, { combo: true })])).ok, false);
+  assert.equal(validateOrderPayload({ ...payload([valid]), clientSubtotal: 13.95 }).ok, false);
+  assert.equal(calculateCartSubtotal([lineFor(burger.id, { combo: true, drink: "Coke" })]), 18.94);
+});

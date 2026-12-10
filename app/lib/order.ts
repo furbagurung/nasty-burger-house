@@ -97,7 +97,7 @@ export function calculateLineUnitPrice(line: CartLine, item: MenuItem) {
   }, 0);
 
   return roundCurrency(
-    item.price + modifiersTotal + (line.combo ? getComboUpgradePrice(item) : 0) +
+    item.price + modifiersTotal + (line.combo && !item.includedCombo ? getComboUpgradePrice(item) : 0) +
       calculateBunUpgradePrice(
         item.category === "burgers" || item.id === "monster-cheese" ? line.bun : undefined,
         item.boxConfig ? line.boxBuns : undefined,
@@ -154,6 +154,10 @@ function parseCartLine(value: unknown, index: number, errors: string[]) {
   }
 
   const drink = typeof value.drink === "string" ? value.drink : undefined;
+  if (item.includedCombo && !value.combo) {
+    errors.push(`${item.name} requires its included combo and a drink.`);
+    return null;
+  }
   if (value.combo) {
     const allowedDrinks = item.isKidsItem
       ? kidsDrinkChoices

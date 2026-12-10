@@ -1,7 +1,7 @@
 import "server-only";
 
 import { getAdminClientOrNull } from "@/app/lib/supabase/admin";
-import { menuItems } from "@/app/data/menu";
+import { menuItems, monthlyBeastId, monthlyBeastBaseId } from "@/app/data/menu";
 
 export type MenuAvailabilityResult = {
   ok: boolean;
@@ -43,6 +43,7 @@ export function findSoldOutOrderItems(
   const blocked = new Set<string>();
   for (const line of lines) {
     if (soldOutIds.has(line.itemId)) blocked.add(line.itemId);
+    if (line.itemId === monthlyBeastId && soldOutIds.has(monthlyBeastBaseId)) blocked.add(line.itemId);
     if (line.itemId === "monday-bbq-beast" && soldOutIds.has("bbq-beast")) blocked.add(line.itemId);
     if (line.itemId === "wednesday-peri-beast" && soldOutIds.has("peri-beast")) blocked.add(line.itemId);
     if (line.combo && line.drink) {

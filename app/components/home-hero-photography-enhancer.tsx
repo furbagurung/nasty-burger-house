@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { nashvilleImage, monthlyBeastId } from "../data/menu";
 
 type HeroConfig = {
   eyebrow: string;
@@ -25,13 +26,13 @@ const heroConfigs: HeroConfig[] = [
     variant: "loyalty",
   },
   {
-    eyebrow: "Coming Soon",
-    title: "Beast of the Month",
-    description: "New Beast coming soon.",
-    ctaLabel: "Coming Soon",
-    image: "/images/hero-slider/hero-1.jpg",
-    imageAlt: "Nasty Burger House Beast of the Month coming soon promotion",
-    disabled: true,
+    eyebrow: "Beast of the Month",
+    title: "Nashville Chicken Combo",
+    description: "Nashville Chicken Burger, fries and a drink · A$17.99.",
+    ctaLabel: "Order Now",
+    image: nashvilleImage,
+    imageAlt: "Nashville Chicken Burger",
+    href: `/product/${monthlyBeastId}`,
     variant: "monthly",
   },
   {

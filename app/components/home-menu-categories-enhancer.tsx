@@ -1,15 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
+import { nashvilleImage } from "../data/menu";
 
 const homeMenuCategories = [
   {
     id: "beast-of-the-month",
     title: "Beast of the Month",
     href: "/beast-of-the-month",
-    image: "/images/home-menu/beast-of-the-month.jpg",
-    disabled: true,
-    sticker: "/images/coming-soon.png",
+    image: nashvilleImage,
   },
   {
     href: "/menu/burgers",
@@ -47,10 +46,8 @@ function enhanceMenuGrid() {
 
     if (card instanceof HTMLAnchorElement) card.href = category.href;
     card.className = "menu-preview-card menu-preview-card--clean";
-    const disabled = "disabled" in category && category.disabled;
-    card.classList.toggle("is-disabled", disabled);
-    if (disabled) card.setAttribute("aria-disabled", "true");
-    else card.removeAttribute("aria-disabled");
+    card.removeAttribute("aria-disabled");
+    card.removeAttribute("tabindex");
     card.setAttribute("aria-label", category.title);
     card.querySelectorAll(":scope > span").forEach((node) => node.remove());
 
@@ -80,14 +77,7 @@ function enhanceMenuGrid() {
       if (image) image.draggable = false;
     }
 
-    if ("sticker" in category && !media.querySelector(".home-menu-card__sticker")) {
-      const sticker = document.createElement("img");
-      sticker.src = category.sticker;
-      sticker.alt = "Coming soon";
-      sticker.className = "home-menu-card__sticker";
-      sticker.draggable = false;
-      media.appendChild(sticker);
-    }
+    media.querySelector(".home-menu-card__sticker")?.remove();
 
     let title = card.querySelector<HTMLElement>(":scope > strong");
     if (!title) {

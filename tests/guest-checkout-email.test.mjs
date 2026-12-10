@@ -30,7 +30,7 @@ function guestOrder(email) {
       boxBurgers: [],
       boxDrinks: [],
     }],
-    clientSubtotal: 19,
+    clientSubtotal: 14.90,
   };
 }
 

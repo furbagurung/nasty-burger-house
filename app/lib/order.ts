@@ -1,6 +1,6 @@
 import {
   adultDrinkChoices,
-  comboUpgradePrice,
+  getComboUpgradePrice,
   glutenFreeBunPrice,
   kidsDrinkChoices,
   menuItems,
@@ -97,7 +97,7 @@ export function calculateLineUnitPrice(line: CartLine, item: MenuItem) {
   }, 0);
 
   return roundCurrency(
-    item.price + modifiersTotal + (line.combo ? comboUpgradePrice : 0) +
+    item.price + modifiersTotal + (line.combo ? getComboUpgradePrice(item) : 0) +
       calculateBunUpgradePrice(
         item.category === "burgers" || item.id === "monster-cheese" ? line.bun : undefined,
         item.boxConfig ? line.boxBuns : undefined,

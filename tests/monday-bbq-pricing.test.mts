@@ -15,13 +15,13 @@ function validate(cart: unknown[], clientSubtotal: number) {
   });
 }
 test("regular burger and combo retain normal prices", () => {
-  assert.equal(calculateCartSubtotal([{ ...line, promotionId: undefined }]), 25.99);
-  assert.equal(calculateCartSubtotal([{ ...line, promotionId: undefined, combo: false, drink: undefined }]), 19);
+  assert.equal(calculateCartSubtotal([{ ...line, promotionId: undefined }]), 19.89);
+  assert.equal(calculateCartSubtotal([{ ...line, promotionId: undefined, combo: false, drink: undefined }]), 14.90);
 });
 test("promotion pricing and mixed cart", () => {
   assert.equal(calculateCartSubtotal([line]), 18.99);
   assert.equal(calculateCartSubtotal([{ ...line, quantity: 2 }]), 37.98);
-  assert.equal(calculateCartSubtotal([line, { ...line, lineId: "regular", promotionId: undefined }]), 44.98);
+  assert.equal(calculateCartSubtotal([line, { ...line, lineId: "regular", promotionId: undefined }]), 38.88);
   const result = validate([line], 18.99);
   assert.equal(result.ok, true);
   if (result.ok) assert.equal(result.order.cart[0].promotionId, "monday-bbq-beast");
@@ -43,7 +43,7 @@ test("regular and promotional combos remain separate when merging cart lines", (
   assert.equal(merged.length, 2);
   assert.equal(merged[0].quantity, 1);
   assert.equal(merged[1].quantity, 2);
-  assert.equal(calculateCartSubtotal(merged), 63.97);
+  assert.equal(calculateCartSubtotal(merged), 57.87);
 });
 
 import { buildMondaySquareLine } from "../app/lib/promotions/checkout-line";

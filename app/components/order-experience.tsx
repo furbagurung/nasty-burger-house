@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
   adultDrinkChoices,
-  comboUpgradePrice,
+  getComboUpgradePrice,
   glutenFreeBunPrice,
   kidsDrinkChoices,
   modifierChoices,
@@ -315,7 +315,7 @@ export default function OrderExperience({
       0,
     );
     return (
-      selectedItem.price + modifiersTotal + (isCombo ? comboUpgradePrice : 0) +
+      selectedItem.price + modifiersTotal + (isCombo ? getComboUpgradePrice(selectedItem) : 0) +
       calculateBunUpgradePrice(
         selectedItem.category === "burgers" || selectedItem.id === "monster-cheese" ? bun : undefined,
         selectedItem.boxConfig ? [...boxBuns, ...fixedBoxBuns] : undefined,
@@ -1387,7 +1387,7 @@ export default function OrderExperience({
                     </span>
                     <span className="product-extra-copy">
                       <strong>
-                        Make it a combo · +{formatPrice(comboUpgradePrice)}
+                        Make it a combo · +{formatPrice(getComboUpgradePrice(selectedItem))}
                       </strong>
                       <small>Nasty Fries plus your choice of drink.</small>
                     </span>

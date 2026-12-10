@@ -66,9 +66,13 @@ const drinkImages: Partial<Record<string, string>> = {
 };
 
 // Kept in one configuration block so client-approved pricing can be changed safely.
-export const comboUpgradePrice = 6.99;
+export const comboUpgradePrice = 4.99;
+// Other existing combo upgrades were not specified in the v1.4.0 menu.
+export function getComboUpgradePrice(item: MenuItem) {
+  return item.category === "burgers" || item.id === "monster-cheese" ? comboUpgradePrice : 6.99;
+}
 export const pricingNotice =
-  "Standalone drink and modifier prices remain provisional. All printed menu item prices and the A$6.99 meal upgrade are confirmed.";
+  "Existing item prices updated from menu v1.4.0. Signature burger and Monster Cheese meal upgrades are A$4.99. Other upgrades, drinks and modifiers remain unverified against Square POS.";
 
 export const sauceModifierIds = [
   "signature-sauce",
@@ -103,7 +107,7 @@ export const menuItems: MenuItem[] = [
     description:
       "Our signature flame-grilled beef patty with American cheese, crisp lettuce, pickled onion and our house-made NBH Signature Sauce on a toasted milk bun.",
     category: "burgers",
-    price: 19,
+    price: 14.9,
     image: "/images/final-menu-photo/the-og-nasty-v2.jpg",
     featured: true,
     canUpgrade: true,
@@ -122,7 +126,7 @@ export const menuItems: MenuItem[] = [
     description:
       "Tender flame-grilled peri-peri chicken, marinated in our house-made signature peri-peri sauce, finished with fresh tomato, green cabbage slaw and creamy mayo on a toasted milk bun.",
     category: "burgers",
-    price: 19,
+    price: 14.5,
     image: "/images/final-menu-photo/Peri-Beast-v2.jpg",
     canUpgrade: true,
     dietaryTags: ["Halal"],
@@ -135,7 +139,7 @@ export const menuItems: MenuItem[] = [
     description:
       "Golden beer-battered fish fillet with house-made tartare sauce, American cheese and cos lettuce on a toasted milk bun.",
     category: "burgers",
-    price: 21,
+    price: 16.75,
     image: "/images/final-menu-photo/hooked-v2.jpg",
     canUpgrade: true,
     dietaryTags: ["Halal"],
@@ -152,7 +156,7 @@ export const menuItems: MenuItem[] = [
     description:
       "House-made vegetable patty with house-made jalapeño mint mayo, pickled onion, fresh cabbage slaw and American cheese on a toasted milk bun.",
     category: "burgers",
-    price: 17,
+    price: 14.5,
     image: "/images/final-menu-photo/green-beast-v2.jpg",
     canUpgrade: true,
     dietaryTags: ["Vegetarian"],
@@ -170,7 +174,7 @@ export const menuItems: MenuItem[] = [
     description:
       "Juicy flame-grilled beef patty with smoked pastrami, American cheese, house-made BBQ Sauce and creamy mayo on a toasted milk bun.",
     category: "burgers",
-    price: 19,
+    price: 14.9,
     image: "/images/final-menu-photo/bbq-beast-smoked.jpg",
     featured: true,
     canUpgrade: true,
@@ -189,7 +193,7 @@ export const menuItems: MenuItem[] = [
     description:
       "Eight crispy battered eggplant pieces tossed in our house-made Signature NBH Asian dressing, finished with crispy fried onion and fresh coriander.",
     category: "loaded-sides",
-    price: 15,
+    price: 11.95,
     image: "/images/final-menu-photo/dirty-eggplants-v2.jpg",
     canUpgrade: true,
     dietaryTags: ["Vegetarian"],
@@ -202,7 +206,7 @@ export const menuItems: MenuItem[] = [
     description:
       "Four whole chicken wings tossed in our house-made Buffalo Fury sauce, finished with blue cheese sauce.",
     category: "loaded-sides",
-    price: 15,
+    price: 11.95,
     image: "/images/final-menu-photo/buffalo-fury-v2.jpg",
     canUpgrade: true,
     dietaryTags: ["Halal"],
@@ -228,7 +232,7 @@ export const menuItems: MenuItem[] = [
     description:
       "Flame-grilled beef patty with American cheese, tomato sauce and pickles on a soft milk bun.",
     category: "kids",
-    price: 14,
+    price: 9.99,
     image: "/images/final-menu-photo/monster-cheese-nasty-kids-menu.jpg",
     canUpgrade: true,
     isKidsItem: true,
@@ -242,7 +246,7 @@ export const menuItems: MenuItem[] = [
     description:
       "Eight crispy chicken dino nuggets served with Nasty Fries and tomato sauce.",
     category: "kids",
-    price: 14,
+    price: 11.99,
     image: "/images/final-menu-photo/dino-nuggets-v2.jpg",
     canUpgrade: true,
     isKidsItem: true,
@@ -256,7 +260,7 @@ export const menuItems: MenuItem[] = [
     description:
       "Any Beast Burger · Nasty Fries · 2 Buffalo Fury Wings · 2 Dirty Eggplant Pieces · 1 soft drink or water · Mango Pudding with Lychee Granita & Lychee Pearls.",
     category: "beast-boxes",
-    price: 34.99,
+    price: 29.9,
     image: "/images/final-menu-photo/solo-beast-box-v2.jpeg",
     featured: true,
     boxConfig: { burgerCount: 1, drinkCount: 1 },
@@ -267,7 +271,7 @@ export const menuItems: MenuItem[] = [
     description:
       "Any 2 Beast Burgers · Nasty Fries · 4 Buffalo Fury Wings · 4 Dirty Eggplant Pieces · 2 soft drinks or waters · Mango Pudding with Lychee Granita & Lychee Pearls.",
     category: "beast-boxes",
-    price: 59.99,
+    price: 49.95,
     image: "/images/final-menu-photo/duo-beast-box-mew-smoked-bbq-beast.jpg",
     boxConfig: { burgerCount: 2, drinkCount: 2 },
   },
@@ -287,7 +291,7 @@ export const menuItems: MenuItem[] = [
     description:
       "A refreshing tropical dessert with silky mango pudding, lychee granita and lychee pearls.",
     category: "sweet",
-    price: 12,
+    price: 9.9,
     image: "/images/final-menu-photo/mango-pudding-v2.jpeg",
     dietaryTags: ["Vegetarian"],
   },

@@ -51,7 +51,7 @@ test("all burgers, including Monster Cheese, offer a $3 per-burger bun upgrade",
   assert.ok(burgers.length >= 6);
   for (const item of burgers) {
     assert.equal(calculateLineUnitPrice(lineFor(item.id, { bun: "regular" }), item), item.price);
-    assert.equal(calculateLineUnitPrice(lineFor(item.id, { bun: "gluten-free" }), item), item.price + 3);
+    assert.equal(calculateLineUnitPrice(lineFor(item.id, { bun: "gluten-free" }), item), Math.round((item.price + 3) * 100) / 100);
     assert.equal(validateOrderPayload(payload([lineFor(item.id, { bun: "gluten-free" })])).ok, true);
   }
 });
@@ -75,9 +75,9 @@ test("cart totals charge each upgraded bun for every quantity and reject tamperi
     lineFor("og-nasty", { bun: "gluten-free", quantity: 3 }),
     lineFor("solo-beast-box", { boxBuns: ["gluten-free"], quantity: 2 }),
   ];
-  assert.equal(calculateCartSubtotal(cart), 141.98);
+  assert.equal(calculateCartSubtotal(cart), 119.50);
   assert.equal(validateOrderPayload(payload(cart)).ok, true);
-  const forged = { ...payload(cart), clientSubtotal: 19 * 3 + 34.99 * 2 };
+  const forged = { ...payload(cart), clientSubtotal: 14.90 * 3 + 29.90 * 2 };
   const result = validateOrderPayload(forged);
   assert.equal(result.ok, false);
   assert.ok(result.errors.some((message) => /total changed/i.test(message)));
@@ -169,4 +169,23 @@ test("product details show title and description before bun selector on mobile a
   assert.match(css, /height: clamp\(14rem, 58vw, 17rem\)/);
   assert.match(bunCss, /\.product-bun-option:has\(\.product-bun-option__input:focus-visible\)/);
   assert.ok(component.indexOf('<h1 id="product-title">') < component.indexOf('<BunChoiceSelector'));
+});
+
+
+test("menu v1.4.0 confirmed prices and meal upgrades match server checkout", () => {
+  const expected = {"og-nasty":14.9,"peri-beast":14.5,"hooked":16.75,"green-beast":14.5,"bbq-beast":14.9,"dirty-eggplant":11.95,"buffalo-fury":11.95,"monster-cheese":9.99,"dino-nuggets":11.99,"solo-beast-box":29.9,"duo-beast-box":49.95,"mango-pudding":9.9};
+  for (const [id, price] of Object.entries(expected)) {
+    const item = menuItems.find((entry) => entry.id === id);
+    assert.equal(item.price, price, id);
+    assert.equal(calculateLineUnitPrice(lineFor(id), item), price, id);
+  }
+  for (const item of menuItems.filter((entry) => entry.category === "burgers" || entry.id === "monster-cheese")) {
+    const line = lineFor(item.id, { combo: true, drink: "Coke" });
+    assert.equal(calculateLineUnitPrice(line, item), Math.round((item.price + 4.99) * 100) / 100);
+    assert.equal(validateOrderPayload(payload([line])).ok, true);
+    assert.equal(validateOrderPayload({ ...payload([line]), clientSubtotal: item.price + 6.99 }).ok, false);
+  }
+  const fries = menuItems.find((entry) => entry.id === "nasty-fries");
+  assert.equal(fries.price, 10);
+  assert.equal(calculateLineUnitPrice(lineFor(fries.id, { combo: true, drink: "Coke" }), fries), 16.99);
 });

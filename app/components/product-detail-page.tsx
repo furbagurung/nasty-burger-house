@@ -13,7 +13,7 @@ import {
 import { useEffect, useState } from "react";
 import {
   adultDrinkChoices,
-  comboUpgradePrice,
+  getComboUpgradePrice,
   glutenFreeBunPrice,
   kidsDrinkChoices,
   menuItems,
@@ -226,7 +226,7 @@ export default function ProductDetailPage({ item: catalogueItem }: ProductDetail
     item.category === "burgers" || item.id === "monster-cheese" ? bun : undefined,
     item.boxConfig ? boxBunChoices : undefined,
   );
-  const unitPrice = item.price + extrasPrice + (isCombo && !fixedCombo ? comboUpgradePrice : 0) + bunSurcharge;
+  const unitPrice = item.price + extrasPrice + (isCombo && !fixedCombo ? getComboUpgradePrice(item) : 0) + bunSurcharge;
 
   const totalPrice = unitPrice * quantity;
   const selectedExtrasCount = addOnModifiers.reduce(
@@ -544,7 +544,7 @@ export default function ProductDetailPage({ item: catalogueItem }: ProductDetail
               <section className="product-custom-section">
                 <div className="product-custom-section__heading">
                   <div><span>01</span><h2>{fixedCombo ? "Included with your combo" : "Upgrade to the Beast Combo"}</h2></div>
-                  {!fixedCombo && <strong>+{money.format(comboUpgradePrice)}</strong>}
+                  {!fixedCombo && <strong>+{money.format(getComboUpgradePrice(item))}</strong>}
                 </div>
                 {!fixedCombo && <motion.button tabIndex={0} whileTap={press}
                   className={`product-choice-card${isCombo ? " is-selected" : ""}`}

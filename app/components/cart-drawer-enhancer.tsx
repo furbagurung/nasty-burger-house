@@ -17,6 +17,7 @@ const productImages: Record<string, string> = {
   "Nasty Fries": "/images/menu/nasty-fries.jpg",
   "Monster Cheese": "/images/menu/monster-cheese.jpg",
   "Dino Nuggets": "/images/menu/Dino-nuggets.jpg",
+  "Dino Nuggets & Chips": "/images/menu/Dino-nuggets.jpg",
   "Solo Beast Box": "/images/beast-boxes/Solo Beast Box.jpg",
   "Duo Beast Box": "/images/beast-boxes/Duo Beast Box.jpg",
   "Family Beast Box": "/images/beast-boxes/Family Beast Box.jpg",

@@ -104,9 +104,9 @@ export const monthlyBeastId = "nashville-chicken-combo";
 export const monthlyBeastBaseId = "nashville-chicken-burger";
 
 export const menuItems: MenuItem[] = [
-  { id: monthlyBeastId, name: "Nashville Chicken Burger Combo", category: "monthly-deal", description: "Nashville Chicken Burger, Nasty Fries and your choice of standard drink. Beast of the Month.", price: 17.99, priceConfirmed: true, image: nashvilleImage, includedCombo: true },
-  { id: monthlyBeastBaseId, name: "Nashville Chicken Burger", category: "burgers", description: "Nashville-style crispy chicken burger.", price: 13.95, priceConfirmed: true, image: nashvilleImage, canUpgrade: true },
-  { id: "nashville-tenderloin-box", name: "Nashville Tenderloin Box", category: "beast-boxes", description: "Nashville-style chicken tenderloins.", price: 15.50, priceConfirmed: true, image: nashvilleImage },
+  { id: monthlyBeastId, name: "Nashville Chicken Burger Combo", category: "monthly-deal", description: "Nashville seasoned chicken fillet, house-made OG sauce, green cabbage slaw and pickles. Served with Nasty Fries and your choice of standard drink. Beast of the Month.", price: 17.99, priceConfirmed: true, image: nashvilleImage, includedCombo: true },
+  { id: monthlyBeastBaseId, name: "Nashville Chicken Burger", category: "burgers", description: "Nashville seasoned chicken fillet, house-made OG sauce, green cabbage slaw and pickles.", price: 13.95, priceConfirmed: true, image: nashvilleImage, canUpgrade: true },
+  { id: "nashville-tenderloin-box", name: "Nashville Tenderloin Box", category: "beast-boxes", description: "3 pieces of Nashville seasoned chicken tenderloin, chips, house-made OG sauce and pickles.", price: 15.50, priceConfirmed: true, image: nashvilleImage },
   { id:"wednesday-peri-beast", name:"Wednesday Peri Beast Combo", category:"wednesday-deal", description:"Peri Beast burger, Nasty Fries and your choice of standard drink. Wednesdays only.", price:18.99, priceConfirmed:true, image:"/images/final-menu-photo/Peri-Beast-v2.jpg", includedCombo:true },
   { id: "monday-bbq-beast", name: "Monday BBQ Beast Combo", category: "monday-deal", description: "BBQ Beast burger, Nasty Fries and your choice of standard drink. Mondays only.", price: 18.99, priceConfirmed: true, image: "/images/monday-bbq-beast-combo.webp", includedCombo: true },
   {
@@ -250,7 +250,7 @@ export const menuItems: MenuItem[] = [
   },
   {
     id: "dino-nuggets",
-    name: "Dino Nuggets",
+    name: "Dino Nuggets & Chips",
     description:
       "Eight crispy chicken dino nuggets served with Nasty Fries and tomato sauce.",
     category: "kids",

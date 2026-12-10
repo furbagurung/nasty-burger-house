@@ -40,7 +40,7 @@ export const menuPageCategories: MenuPageCategory[] = [
     shortLabel: "K",
     image: "/images/final-menu-photo/dino-nuggets-v2.jpg",
     description:
-      "Monster Cheese, Dino Nuggets and smaller favourites made for little appetites.",
+      "Monster Cheese, Dino Nuggets & Chips and smaller favourites made for little appetites.",
   },
   {
     id: "beast-boxes",

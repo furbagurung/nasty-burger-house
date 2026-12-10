@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
-import { nashvilleImage } from "../data/menu";
+import { nashvilleComboImage } from "../data/menu";
 
 const homeMenuCategories = [
   {
     id: "beast-of-the-month",
     title: "Beast of the Month",
     href: "/beast-of-the-month",
-    image: nashvilleImage,
+    image: nashvilleComboImage,
   },
   {
     href: "/menu/burgers",

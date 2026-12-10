@@ -198,8 +198,9 @@ test("Nashville items have confirmed prices and monthly combo requires a drink w
   assert.equal(burger.price, 13.95);
   assert.equal(box.price, 15.50);
   assert.equal(combo.price, 17.99);
-  assert.equal(burger.image, box.image);
-  assert.equal(box.image, combo.image);
+  assert.equal(burger.image, "/images/final-menu-photo/nashville-chicken-v2.avif");
+  assert.equal(box.image, "/images/final-menu-photo/nashville-tenderloin-box.avif");
+  assert.equal(combo.image, "/images/final-menu-photo/nashville-chicken-combo.avif");
   assert.equal(menuItems.find(item => item.id === "green-beast").name, "Vegi Beast");
   const valid = lineFor(combo.id, { combo: true, drink: "Coke" });
   assert.equal(calculateCartSubtotal([valid]), 17.99);

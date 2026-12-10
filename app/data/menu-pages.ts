@@ -1,4 +1,4 @@
-import { nashvilleImage, type MenuCategoryId } from "./menu";
+import { nashvilleComboImage, type MenuCategoryId } from "./menu";
 
 export type MenuPageCategory = {
   id: MenuCategoryId;
@@ -9,7 +9,7 @@ export type MenuPageCategory = {
 };
 
 export const menuPageCategories: MenuPageCategory[] = [
-  { id: "monthly-deal", label: "Beast of the Month", shortLabel: "★", image: nashvilleImage, description: "Nashville Chicken Burger, fries and a drink for A$17.99." },
+  { id: "monthly-deal", label: "Beast of the Month", shortLabel: "★", image: nashvilleComboImage, description: "Nashville Chicken Burger, fries and a drink for A$17.99." },
   {
     id: "featured",
     label: "Featured",

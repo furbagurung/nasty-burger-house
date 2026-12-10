@@ -99,7 +99,7 @@ export const modifierChoices: ModifierChoice[] = [
 const sauceAddOns = [...sauceModifierIds];
 const burgerModifierIds = ["beef-patty", "cheese", ...sauceAddOns];
 
-export const nashvilleImage = "/images/final-menu-photo/nashville-chicken.webp";
+export const nashvilleImage = "/images/final-menu-photo/nashville-chicken-v2.avif";
 export const monthlyBeastId = "nashville-chicken-combo";
 export const monthlyBeastBaseId = "nashville-chicken-burger";
 

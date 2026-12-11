@@ -173,7 +173,7 @@ test("product details show title and description before bun selector on mobile a
 
 
 test("menu v1.4.0 confirmed prices and meal upgrades match server checkout", () => {
-  const expected = {"og-nasty":14.9,"peri-beast":14.5,"hooked":16.75,"green-beast":14.5,"bbq-beast":14.9,"dirty-eggplant":11.95,"buffalo-fury":11.95,"monster-cheese":9.99,"dino-nuggets":11.99,"solo-beast-box":29.9,"duo-beast-box":49.95,"mango-pudding":9.9};
+  const expected = {"og-nasty":14.9,"peri-beast":14.5,"hooked":16.75,"green-beast":14.5,"bbq-beast":14.9,"dirty-eggplant":11.95,"buffalo-fury":11.95,"monster-cheese":10.90,"dino-nuggets":11.99,"solo-beast-box":29.9,"duo-beast-box":49.95,"mango-pudding":9.9};
   for (const [id, price] of Object.entries(expected)) {
     const item = menuItems.find((entry) => entry.id === id);
     assert.equal(item.price, price, id);
@@ -198,9 +198,9 @@ test("Nashville items have confirmed prices and monthly combo requires a drink w
   assert.equal(burger.price, 13.95);
   assert.equal(box.price, 15.50);
   assert.equal(combo.price, 17.99);
-  assert.equal(burger.image, "/images/final-menu-photo/nashville-chicken-v2.avif");
-  assert.equal(box.image, "/images/final-menu-photo/nashville-tenderloin-box.avif");
-  assert.equal(combo.image, "/images/final-menu-photo/nashville-chicken-combo.avif");
+  assert.equal(burger.image, "/images/final-menu-photo/nashville-chicken-v3.avif");
+  assert.equal(box.image, "/images/final-menu-photo/nashville-tenderloin-box-v2.avif");
+  assert.equal(combo.image, "/images/final-menu-photo/nashville-chicken-combo-v2.avif");
   assert.equal(menuItems.find(item => item.id === "green-beast").name, "Vegi Beast");
   const valid = lineFor(combo.id, { combo: true, drink: "Coke" });
   assert.equal(calculateCartSubtotal([valid]), 17.99);
@@ -209,4 +209,26 @@ test("Nashville items have confirmed prices and monthly combo requires a drink w
   assert.equal(validateOrderPayload(payload([lineFor(combo.id, { combo: true })])).ok, false);
   assert.equal(validateOrderPayload({ ...payload([valid]), clientSubtotal: 13.95 }).ok, false);
   assert.equal(calculateCartSubtotal([lineFor(burger.id, { combo: true, drink: "Coke" })]), 18.94);
+});
+
+test("Nashville Tenderloin Box is a fixed item with no drink", () => {
+  const box = menuItems.find(item => item.id === "nashville-tenderloin-box");
+  assert.equal(Boolean(box.boxConfig), false);
+  assert.equal(Boolean(box.includedCombo), false);
+  assert.equal(Boolean(box.canUpgrade), false);
+  assert.match(box.description, /No drink included/);
+  const valid = lineFor(box.id);
+  assert.equal(calculateCartSubtotal([valid]), 15.50);
+  assert.equal(validateOrderPayload(payload([valid])).ok, true);
+  for (const extra of [{ combo: true, drink: "Coke" }, { drink: "Coke" }, { boxDrinks: ["Coke"] }]) {
+    assert.equal(validateOrderPayload(payload([lineFor(box.id, extra)])).ok, false);
+  }
+});
+
+test("Monster Cheese uses the revised price and unchanged meal upgrade", () => {
+  const plain = lineFor("monster-cheese");
+  const meal = lineFor("monster-cheese", { combo: true, drink: "Coke" });
+  assert.equal(calculateCartSubtotal([plain]), 10.90);
+  assert.equal(calculateCartSubtotal([meal]), 15.89);
+  assert.equal(validateOrderPayload(payload([plain])).ok, true);
 });

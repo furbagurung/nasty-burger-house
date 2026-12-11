@@ -101,6 +101,7 @@ const burgerModifierIds = ["beef-patty", "cheese", ...sauceAddOns];
 
 export const nashvilleImage = "/images/final-menu-photo/nashville-chicken-v3.avif";
 export const nashvilleComboImage = "/images/final-menu-photo/nashville-chicken-combo-v2.avif";
+export const nashvilleHeroImage = "/images/hero-slider/nashville-chicken-combo.avif";
 export const nashvilleBoxImage = "/images/final-menu-photo/nashville-tenderloin-box-v2.avif";
 export const monthlyBeastId = "nashville-chicken-combo";
 export const monthlyBeastBaseId = "nashville-chicken-burger";
